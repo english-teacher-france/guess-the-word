@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,78 +10,98 @@
 <body>
   <main id="app">
 
-    <!-- ÉCRAN RÉGLAGES -->
+    <!-- SETUP SCREEN -->
     <section id="screen-setup" class="screen active">
-      <h1>🎭 Guess the word</h1>
+      <div class="setup-header">
+        <h1>🎭 Guess the word</h1>
+        <button id="btn-settings" class="btn small btn-icon" aria-label="Settings" data-i18n-aria="settingsAria">⚙️</button>
+      </div>
 
       <fieldset class="lists-box">
-        <legend>Listes (une ou plusieurs)</legend>
+        <legend data-i18n="listsLegend">Lists (one or more)</legend>
         <div id="list-select" class="lists"></div>
       </fieldset>
       <p id="list-info" class="hint"></p>
 
-      <label for="duration">Durée d'une manche (secondes)</label>
+      <label for="duration" data-i18n="durationLabel">Round duration (seconds)</label>
       <input type="number" id="duration" min="10" max="600" step="5" value="60">
 
-      <label for="max-skips">Passes autorisées par manche</label>
+      <label for="max-skips" data-i18n="maxSkipsLabel">Allowed skips per round</label>
       <input type="number" id="max-skips" min="0" max="99" value="3">
 
       <label class="checkbox">
         <input type="checkbox" id="unlimited-skips">
-        Passes illimitées
+        <span data-i18n="unlimitedSkips">Unlimited skips</span>
       </label>
 
-      <button id="btn-start" class="btn primary big">Jouer</button>
+      <button id="btn-start" class="btn primary big" data-i18n="playBtn">Play</button>
       <p id="setup-error" class="error"></p>
     </section>
 
-    <!-- ÉCRAN PRÊT -->
+    <!-- READY SCREEN -->
     <section id="screen-ready" class="screen">
-      <h2>Prêt ?</h2>
-      <p class="hint">Le chrono démarre quand vous appuyez sur le bouton.</p>
-      <button id="btn-go" class="btn primary big">Lancer la manche</button>
-      <button class="btn link" data-action="to-setup">Réglages</button>
+      <h2 data-i18n="readyTitle">Ready?</h2>
+      <p class="hint" data-i18n="readyHint">The timer starts when you press the button.</p>
+      <button id="btn-go" class="btn primary big" data-i18n="startRoundBtn">Start round</button>
+      <button class="btn link" data-action="to-setup" data-i18n="setupLink">Settings</button>
     </section>
 
-    <!-- ÉCRAN JEU -->
+    <!-- GAME SCREEN -->
     <section id="screen-game" class="screen">
       <div class="topbar">
         <div id="timer" class="timer">60</div>
-        <div id="skips" class="skips">Passes : 3</div>
+        <div id="skips" class="skips">Skips: 3</div>
         <div id="score" class="score">✔ 0</div>
-        <button id="btn-pause" class="btn small" aria-label="Pause">⏸</button>
-        <button id="btn-quit" class="btn small" aria-label="Quitter la partie">⏹</button>
+        <button id="btn-pause" class="btn small" aria-label="Pause" data-i18n-aria="pauseAria">⏸</button>
+        <button id="btn-quit" class="btn small" aria-label="Quit game" data-i18n-aria="quitAria">⏹</button>
       </div>
 
       <div id="card" class="card">
         <div id="expression" class="expression"></div>
-        <div id="pause-overlay" class="pause-overlay hidden">⏸ Pause</div>
+        <div id="pause-overlay" class="pause-overlay hidden" data-i18n="pauseOverlay">⏸ Paused</div>
       </div>
 
       <div class="actions">
-        <button id="btn-skip" class="btn big skip">Passer ⏭</button>
-        <button id="btn-found" class="btn big found">Trouvé ✔</button>
+        <button id="btn-skip" class="btn big skip" data-i18n="skipBtn">Skip ⏭</button>
+        <button id="btn-found" class="btn big found" data-i18n="foundBtn">Found ✔</button>
       </div>
-      <p class="hint desktop-only">Raccourcis : Espace = trouvé · → = passer · P = pause · Échap = quitter</p>
+      <p class="hint desktop-only" data-i18n="shortcutsHint">Shortcuts: Space = found · → = skip · P = pause · Esc = quit</p>
     </section>
 
-    <!-- ÉCRAN FIN DE MANCHE -->
+    <!-- END OF ROUND SCREEN -->
     <section id="screen-end" class="screen">
-      <h2>⏱ Temps écoulé !</h2>
-      <p class="final-score"><span id="final-score">0</span> expression(s) trouvée(s)</p>
+      <h2 data-i18n="timeUpTitle">⏱ Time's up!</h2>
+      <p class="final-score"><span id="final-score">0</span> <span class="final-score-label" data-i18n="wordsFound">word(s) found</span></p>
       <p id="final-skips" class="hint"></p>
-      <button id="btn-next-turn" class="btn primary big">Joueur suivant</button>
-      <button class="btn link" data-action="to-setup">Menu principal</button>
+      <button id="btn-next-turn" class="btn primary big" data-i18n="nextPlayerBtn">Next player</button>
+      <button class="btn link" data-action="to-setup" data-i18n="mainMenuLink">Main menu</button>
     </section>
 
-    <!-- FENÊTRE DE CONFIRMATION -->
+    <!-- QUIT CONFIRMATION MODAL -->
     <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div class="modal-box">
-        <h3 id="confirm-title">Arrêter la partie ?</h3>
-        <p>La manche en cours sera abandonnée et vous reviendrez au menu principal.</p>
+        <h3 id="confirm-title" data-i18n="quitTitle">End game?</h3>
+        <p data-i18n="quitMessage">The current round will be abandoned and you will return to the main menu.</p>
         <div class="modal-actions">
-          <button id="confirm-no" class="btn">Continuer à jouer</button>
-          <button id="confirm-yes" class="btn danger">Quitter</button>
+          <button id="confirm-no" class="btn" data-i18n="keepPlayingBtn">Keep playing</button>
+          <button id="confirm-yes" class="btn danger" data-i18n="quitBtn">Quit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-box settings-box">
+        <h3 id="settings-title" data-i18n="settingsTitle">⚙️ Settings</h3>
+        <div class="settings-field">
+          <label for="language-select" data-i18n="languageLabel">Language</label>
+          <select id="language-select">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button id="settings-close" class="btn primary" data-i18n="closeBtn">Close</button>
         </div>
       </div>
     </div>

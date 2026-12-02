@@ -54,6 +54,30 @@ h1, h2 {
   margin: 0.5rem 0 1rem;
 }
 
+.setup-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.5rem 0 1rem;
+}
+
+.setup-header h1 {
+  margin: 0;
+}
+
+.btn-icon {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1;
+}
+
+.btn-icon:active {
+  transform: translateY(-50%) scale(0.97);
+}
+
 label {
   font-weight: 600;
   margin-top: 0.5rem;
@@ -91,7 +115,7 @@ input:disabled {
   height: 1.4rem;
 }
 
-/* ---------- Sélection de plusieurs listes ---------- */
+/* ---------- Multi-list selection ---------- */
 .lists-box {
   border: 2px solid #c7d2fe;
   border-radius: 12px;
@@ -138,7 +162,7 @@ input:disabled {
   min-height: 1.2em;
 }
 
-/* ---------- Boutons ---------- */
+/* ---------- Buttons ---------- */
 .btn {
   font: inherit;
   font-weight: 600;
@@ -203,7 +227,7 @@ input:disabled {
   margin-top: 1rem;
 }
 
-/* ---------- Écran de jeu ---------- */
+/* ---------- Game screen ---------- */
 .topbar {
   display: flex;
   align-items: center;
@@ -295,7 +319,7 @@ input:disabled {
   }
 }
 
-/* ---------- Fin de manche ---------- */
+/* ---------- End of round ---------- */
 .final-score {
   text-align: center;
   font-size: 1.6rem;
@@ -303,13 +327,13 @@ input:disabled {
   margin: 1rem 0;
 }
 
-.final-score span {
+.final-score span:first-child {
   font-size: 3.5rem;
   color: var(--found);
   display: block;
 }
 
-/* ---------- Fenêtre de confirmation ---------- */
+/* ---------- Modals ---------- */
 .modal {
   position: fixed;
   inset: 0;
@@ -348,4 +372,24 @@ input:disabled {
 
 .modal-actions .btn {
   flex: 1;
+}
+
+.settings-box {
+  text-align: left;
+}
+
+.settings-box h3 {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.settings-field label {
+  margin-top: 0;
 }

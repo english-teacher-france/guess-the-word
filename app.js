@@ -4,19 +4,99 @@
   /* ============================================================
      CONFIGURATION
      ------------------------------------------------------------
-     Sur GitHub Pages (https://utilisateur.github.io/depot/),
-     le dépôt est détecté automatiquement.
-     En local, renseignez owner et repo pour utiliser l'API,
-     ou gardez lists/index.json comme solution de secours.
+     On GitHub Pages (https://user.github.io/repo/),
+     the repository is detected automatically.
+     Locally, fill in owner and repo to use the API,
+     or keep lists/index.json as a fallback.
      ============================================================ */
   const CONFIG = {
-    owner: "",          // ex : "monpseudo"
-    repo: "",           // ex : "devine-expression"
-    branch: "",         // vide = branche par défaut du dépôt
+    owner: "",          // e.g. "myusername"
+    repo: "",           // e.g. "guess-the-word"
+    branch: "",         // empty = repository default branch
     listsDir: "lists",
   };
 
-  /* ---------- Utilitaires ---------- */
+  /* ---------- Translations ---------- */
+  const TRANSLATIONS = {
+    en: {
+      listsLegend: "Lists (one or more)",
+      durationLabel: "Round duration (seconds)",
+      maxSkipsLabel: "Allowed skips per round",
+      unlimitedSkips: "Unlimited skips",
+      playBtn: "Play",
+      readyTitle: "Ready?",
+      readyHint: "The timer starts when you press the button.",
+      startRoundBtn: "Start round",
+      setupLink: "Settings",
+      pauseAria: "Pause",
+      quitAria: "Quit game",
+      settingsAria: "Settings",
+      pauseOverlay: "⏸ Paused",
+      skipBtn: "Skip ⏭",
+      foundBtn: "Found ✔",
+      shortcutsHint: "Shortcuts: Space = found · → = skip · P = pause · Esc = quit",
+      timeUpTitle: "⏱ Time's up!",
+      wordsFound: "word(s) found",
+      nextPlayerBtn: "Next player",
+      mainMenuLink: "Main menu",
+      quitTitle: "End game?",
+      quitMessage: "The current round will be abandoned and you will return to the main menu.",
+      keepPlayingBtn: "Keep playing",
+      quitBtn: "Quit",
+      settingsTitle: "⚙️ Settings",
+      languageLabel: "Language",
+      closeBtn: "Close",
+      selectAtLeastOne: "Select at least one list.",
+      listInfoCount: (words, files) => `${words} word(s) in ${files} selected list(s)`,
+      noListsAvailable: "No lists available.",
+      selectedListsEmpty: "The selected lists are empty.",
+      skipsUnlimited: "Skips: ∞",
+      skipsLeft: (n) => `Skips: ${n}`,
+      finalSkipsUnlimited: (used) => `${used} skip(s) used`,
+      finalSkipsLimited: (used, max) => `${used} / ${max} skip(s) used`,
+      loadListsError: "Unable to load lists. Check the \"lists\" folder (or set owner/repo in CONFIG).",
+    },
+    fr: {
+      listsLegend: "Listes (une ou plusieurs)",
+      durationLabel: "Durée d'une manche (secondes)",
+      maxSkipsLabel: "Passes autorisées par manche",
+      unlimitedSkips: "Passes illimitées",
+      playBtn: "Jouer",
+      readyTitle: "Prêt ?",
+      readyHint: "Le chrono démarre quand vous appuyez sur le bouton.",
+      startRoundBtn: "Lancer la manche",
+      setupLink: "Réglages",
+      pauseAria: "Pause",
+      quitAria: "Quitter la partie",
+      settingsAria: "Paramètres",
+      pauseOverlay: "⏸ Pause",
+      skipBtn: "Passer ⏭",
+      foundBtn: "Trouvé ✔",
+      shortcutsHint: "Raccourcis : Espace = trouvé · → = passer · P = pause · Échap = quitter",
+      timeUpTitle: "⏱ Temps écoulé !",
+      wordsFound: "expression(s) trouvée(s)",
+      nextPlayerBtn: "Joueur suivant",
+      mainMenuLink: "Menu principal",
+      quitTitle: "Arrêter la partie ?",
+      quitMessage: "La manche en cours sera abandonnée et vous reviendrez au menu principal.",
+      keepPlayingBtn: "Continuer à jouer",
+      quitBtn: "Quitter",
+      settingsTitle: "⚙️ Paramètres",
+      languageLabel: "Langue",
+      closeBtn: "Fermer",
+      selectAtLeastOne: "Sélectionnez au moins une liste.",
+      listInfoCount: (words, files) => `${words} expression(s) dans ${files} liste(s) sélectionnée(s)`,
+      noListsAvailable: "Aucune liste disponible.",
+      selectedListsEmpty: "Les listes sélectionnées sont vides.",
+      skipsUnlimited: "Passes : ∞",
+      skipsLeft: (n) => `Passes : ${n}`,
+      finalSkipsUnlimited: (used) => `${used} passe(s) utilisée(s)`,
+      finalSkipsLimited: (used, max) => `${used} / ${max} passe(s) utilisée(s)`,
+      loadListsError: "Impossible de charger les listes. Vérifiez le dossier « lists » (ou renseignez owner/repo dans CONFIG).",
+    },
+  };
+
+  /* ---------- Utilities ---------- */
   const $ = (id) => document.getElementById(id);
 
   const el = {
@@ -38,21 +118,46 @@
     finalScore: $("final-score"),
     finalSkips: $("final-skips"),
     modal: $("confirm-modal"),
+    settingsModal: $("settings-modal"),
+    languageSelect: $("language-select"),
   };
 
   const state = {
     lists: [],            // [{ file, name }]
-    words: [],            // expressions mélangées
+    words: [],            // shuffled expressions
     index: 0,
     score: 0,
     skipsUsed: 0,
     timeLeft: 0,
     interval: null,
     paused: false,
-    settings: { lists: [], duration: 60, maxSkips: 3, unlimited: false },
+    settings: { lists: [], duration: 60, maxSkips: 3, unlimited: false, lang: "en" },
   };
 
   const STORAGE_KEY = "devine-expression-settings";
+
+  function t(key, ...args) {
+    const lang = TRANSLATIONS[state.settings.lang] ? state.settings.lang : "en";
+    const entry = TRANSLATIONS[lang][key] ?? TRANSLATIONS.en[key];
+    return typeof entry === "function" ? entry(...args) : entry;
+  }
+
+  function applyLanguage(lang) {
+    const validLang = TRANSLATIONS[lang] ? lang : "en";
+    state.settings.lang = validLang;
+    document.documentElement.lang = validLang;
+    el.languageSelect.value = validLang;
+
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      node.textContent = t(node.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
+      node.setAttribute("aria-label", t(node.dataset.i18nAria));
+    });
+
+    updateListInfo();
+    updateHud();
+  }
 
   function show(screenId) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
@@ -68,13 +173,13 @@
     return a;
   }
 
-  // "A1-B2.txt" -> "A1-B2" ; "films_cultes.txt" -> "films cultes"
+  // "A1-B2.txt" -> "A1-B2" ; "films_cultes.txt" -> "Films cultes"
   function prettifyName(file) {
     const base = file.replace(/\.txt$/i, "").replace(/_+/g, " ").trim();
     return base.charAt(0).toUpperCase() + base.slice(1);
   }
 
-  /* ---------- Détection du dépôt GitHub ---------- */
+  /* ---------- GitHub repo detection ---------- */
   function detectRepo() {
     if (CONFIG.owner && CONFIG.repo) {
       return { owner: CONFIG.owner, repo: CONFIG.repo };
@@ -88,27 +193,27 @@
     return null;
   }
 
-  /* ---------- Chargement des listes ---------- */
+  /* ---------- Loading lists ---------- */
   async function loadListsFromApi() {
     const info = detectRepo();
-    if (!info) throw new Error("Dépôt GitHub non détecté");
+    if (!info) throw new Error("GitHub repository not detected");
 
     let url = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${CONFIG.listsDir}`;
     if (CONFIG.branch) url += `?ref=${encodeURIComponent(CONFIG.branch)}`;
 
     const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
-    if (!res.ok) throw new Error(`API GitHub : ${res.status}`);
+    if (!res.ok) throw new Error(`GitHub API: ${res.status}`);
 
     const items = await res.json();
     return items
       .filter((i) => i.type === "file" && /\.txt$/i.test(i.name))
-      .sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }))
+      .sort((a, b) => a.name.localeCompare(b.name, state.settings.lang, { numeric: true }))
       .map((i) => ({ file: i.name, name: prettifyName(i.name) }));
   }
 
   async function loadListsFromIndex() {
     const res = await fetch(`${CONFIG.listsDir}/index.json`, { cache: "no-cache" });
-    if (!res.ok) throw new Error("index.json introuvable");
+    if (!res.ok) throw new Error("index.json not found");
     const data = await res.json();
     return data.map((e) =>
       typeof e === "string"
@@ -121,42 +226,42 @@
     try {
       const lists = await loadListsFromApi();
       if (lists.length) return lists;
-      throw new Error("Aucun fichier .txt trouvé via l'API");
+      throw new Error("No .txt file found via API");
     } catch (err) {
-      console.warn("API GitHub indisponible, essai avec index.json :", err.message);
+      console.warn("GitHub API unavailable, trying index.json:", err.message);
       return loadListsFromIndex();
     }
   }
 
   async function loadWords(file) {
     const res = await fetch(`${CONFIG.listsDir}/${encodeURIComponent(file)}`, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`Impossible de charger ${file}`);
+    if (!res.ok) throw new Error(`Unable to load ${file}`);
     const text = await res.text();
     const words = text
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter((l) => l && !l.startsWith("#"));
-    return [...new Set(words)]; // supprime les doublons
+    return [...new Set(words)]; // remove duplicates
   }
 
-  // Charge et fusionne plusieurs listes (sans doublons)
+  // Load and merge multiple lists (without duplicates)
   async function loadWordsFromFiles(files) {
     const results = await Promise.all(files.map(loadWords));
     return [...new Set(results.flat())];
   }
 
-  /* ---------- Réglages ---------- */
+  /* ---------- Settings ---------- */
   function saveSettings() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
-    } catch (_) { /* stockage indisponible */ }
+    } catch (_) { /* storage unavailable */ }
   }
 
   function restoreSettings() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
       if (saved) {
-        // Compatibilité avec l'ancien réglage à liste unique
+        // Compatibility with legacy single-list setting
         if (!Array.isArray(saved.lists)) {
           saved.lists = saved.list ? [saved.list] : [];
         }
@@ -175,6 +280,7 @@
     const duration = Math.max(10, Math.min(600, parseInt(el.duration.value, 10) || 60));
     const maxSkips = Math.max(0, Math.min(99, parseInt(el.maxSkips.value, 10) || 0));
     state.settings = {
+      ...state.settings,
       lists: getSelectedLists(),
       duration,
       maxSkips,
@@ -188,40 +294,40 @@
     el.maxSkips.value = state.settings.maxSkips;
     el.unlimited.checked = state.settings.unlimited;
     el.maxSkips.disabled = state.settings.unlimited;
+    el.languageSelect.value = state.settings.lang || "en";
   }
 
   async function updateListInfo() {
     const files = getSelectedLists();
-    if (!files.length) { el.listInfo.textContent = "Sélectionnez au moins une liste."; return; }
+    if (!files.length) { el.listInfo.textContent = t("selectAtLeastOne"); return; }
     try {
       const words = await loadWordsFromFiles(files);
-      // Évite d'afficher un résultat périmé si la sélection a changé entre-temps
+      // Avoid displaying stale results if selection changed in the meantime
       if (getSelectedLists().join("|") !== files.join("|")) return;
-      el.listInfo.textContent =
-        `${words.length} expression(s) dans ${files.length} liste(s) sélectionnée(s)`;
+      el.listInfo.textContent = t("listInfoCount", words.length, files.length);
     } catch (_) {
       el.listInfo.textContent = "";
     }
   }
 
-  /* ---------- Partie ---------- */
+  /* ---------- Game ---------- */
   async function startGame() {
     el.setupError.textContent = "";
     readSettingsFromForm();
 
     if (!state.lists.length) {
-      el.setupError.textContent = "Aucune liste disponible.";
+      el.setupError.textContent = t("noListsAvailable");
       return;
     }
     if (!state.settings.lists.length) {
-      el.setupError.textContent = "Sélectionnez au moins une liste.";
+      el.setupError.textContent = t("selectAtLeastOne");
       return;
     }
 
     try {
       const words = await loadWordsFromFiles(state.settings.lists);
       if (!words.length) {
-        el.setupError.textContent = "Les listes sélectionnées sont vides.";
+        el.setupError.textContent = t("selectedListsEmpty");
         return;
       }
       state.words = shuffle(words);
@@ -239,7 +345,7 @@
   function nextWord() {
     state.index++;
     if (state.index >= state.words.length) {
-      // Toute la liste a été parcourue : on remélange
+      // All words have been shown: reshuffle
       state.words = shuffle(state.words);
       state.index = 0;
     }
@@ -258,11 +364,11 @@
     el.score.textContent = `✔ ${state.score}`;
 
     if (state.settings.unlimited) {
-      el.skips.textContent = "Passes : ∞";
+      el.skips.textContent = t("skipsUnlimited");
       el.btnSkip.disabled = false;
     } else {
       const left = skipsRemaining();
-      el.skips.textContent = `Passes : ${left}`;
+      el.skips.textContent = t("skipsLeft", left);
       el.btnSkip.disabled = left <= 0;
     }
   }
@@ -314,7 +420,7 @@
   function endRound() {
     clearInterval(state.interval);
     state.interval = null;
-    state.index++; // le mot affiché à la fin ne sera pas rejoué immédiatement
+    state.index++; // the word shown at the end won't be replayed immediately
     if (state.index >= state.words.length) {
       state.words = shuffle(state.words);
       state.index = 0;
@@ -322,14 +428,14 @@
 
     el.finalScore.textContent = state.score;
     el.finalSkips.textContent = state.settings.unlimited
-      ? `${state.skipsUsed} passe(s) utilisée(s)`
-      : `${state.skipsUsed} / ${state.settings.maxSkips} passe(s) utilisée(s)`;
+      ? t("finalSkipsUnlimited", state.skipsUsed)
+      : t("finalSkipsLimited", state.skipsUsed, state.settings.maxSkips);
     show("screen-end");
 
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
 
-  /* ---------- Quitter la partie ---------- */
+  /* ---------- Quit game ---------- */
   let wasPausedBeforeConfirm = false;
 
   function askQuit() {
@@ -356,21 +462,31 @@
     show("screen-setup");
   }
 
-  /* ---------- Initialisation ---------- */
+  /* ---------- Settings modal ---------- */
+  function openSettings() {
+    el.settingsModal.classList.remove("hidden");
+    el.languageSelect.focus();
+  }
+
+  function closeSettings() {
+    el.settingsModal.classList.add("hidden");
+  }
+
+  /* ---------- Initialization ---------- */
   async function init() {
     restoreSettings();
     applySettingsToForm();
+    applyLanguage(state.settings.lang);
 
     try {
       state.lists = await loadLists();
     } catch (err) {
-      el.setupError.textContent =
-        "Impossible de charger les listes. Vérifiez le dossier « lists » (ou renseignez owner/repo dans CONFIG).";
+      el.setupError.textContent = t("loadListsError");
       console.error(err);
       return;
     }
 
-    // Sélection initiale : réglages enregistrés, sinon première liste
+    // Initial selection: saved settings, otherwise first list
     let selected = state.settings.lists.filter((f) => state.lists.some((l) => l.file === f));
     if (!selected.length && state.lists.length) selected = [state.lists[0].file];
 
@@ -389,10 +505,20 @@
     updateListInfo();
   }
 
-  /* ---------- Événements ---------- */
+  /* ---------- Events ---------- */
   el.listSelect.addEventListener("change", updateListInfo);
   el.unlimited.addEventListener("change", () => {
     el.maxSkips.disabled = el.unlimited.checked;
+  });
+
+  $("btn-settings").addEventListener("click", openSettings);
+  $("settings-close").addEventListener("click", closeSettings);
+  el.settingsModal.addEventListener("click", (e) => {
+    if (e.target === el.settingsModal) closeSettings();
+  });
+  el.languageSelect.addEventListener("change", (e) => {
+    applyLanguage(e.target.value);
+    saveSettings();
   });
 
   $("btn-start").addEventListener("click", startGame);
@@ -406,7 +532,7 @@
   $("confirm-no").addEventListener("click", cancelQuit);
   $("confirm-yes").addEventListener("click", confirmQuit);
   el.modal.addEventListener("click", (e) => {
-    if (e.target === el.modal) cancelQuit(); // clic en dehors de la boîte
+    if (e.target === el.modal) cancelQuit(); // click outside box
   });
 
   document.querySelectorAll('[data-action="to-setup"]').forEach((b) =>
@@ -417,13 +543,19 @@
     })
   );
 
-  // Raccourcis clavier (ordinateur)
+  // Keyboard shortcuts (desktop)
   document.addEventListener("keydown", (e) => {
-    const modalOpen = !el.modal.classList.contains("hidden");
+    const confirmOpen = !el.modal.classList.contains("hidden");
+    const settingsOpen = !el.settingsModal.classList.contains("hidden");
 
-    if (modalOpen) {
+    if (settingsOpen) {
+      if (e.code === "Escape") closeSettings();
+      return;
+    }
+
+    if (confirmOpen) {
       if (e.code === "Escape") cancelQuit();
-      return; // pas de raccourcis de jeu pendant la confirmation
+      return; // no game shortcuts during confirmation
     }
 
     if (!$("screen-game").classList.contains("active")) return;

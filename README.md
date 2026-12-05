@@ -10,7 +10,7 @@ A classroom group game played on mobile phones. You have limited time to make yo
 
 ### Features
 - **Selectable word lists**: Choose one or more lists before starting. The original lists are based on the [Oxford 3000 and 5000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000) (nouns, verbs, and adjectives only).
-- **Customizable rules**: Set the round duration (10–600 seconds) and the number of allowed skips per round (or enable unlimited skips).
+- **Customizable rules**: Set the round duration and the number of allowed skips per round (or enable unlimited skips).
 - **Pause & keyboard shortcuts**: Pause/resume anytime, with desktop shortcuts (`Space` = found, `→` = skip, `P` = pause, `Esc` = quit).
 - **Bilingual interface**: Switch between English and French in the settings.
 
@@ -25,7 +25,7 @@ Un jeu de groupe pour la classe, pensé pour être joué sur téléphone portabl
 
 ### Fonctionnalités
 - **Listes de mots au choix** : Sélectionnez une ou plusieurs listes avant de commencer. Les listes d'origine sont basées sur l'[Oxford 3000 and 5000](https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000) (noms, verbes et adjectifs uniquement).
-- **Règles personnalisables** : Réglez la durée de la manche (10 à 600 secondes) et le nombre de mots qu'il est possible de passer (ou activez les passages illimités).
+- **Règles personnalisables** : Réglez la durée de la manche et le nombre de mots qu'il est possible de passer (ou activez les passages illimités).
 - **Pause et raccourcis clavier** : Mettez en pause à tout moment, avec raccourcis sur ordinateur (`Espace` = trouvé, `→` = passer, `P` = pause, `Échap` = quitter).
 - **Interface bilingue** : Basculez entre l'anglais et le français dans les paramètres.
 

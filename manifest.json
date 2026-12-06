@@ -1,0 +1,8 @@
+{
+  "name": "Guess the word",
+  "short_name": "Guess the word",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#eef2ff",
+  "theme_color": "#4f46e5"
+}

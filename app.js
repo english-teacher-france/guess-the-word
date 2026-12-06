@@ -37,6 +37,8 @@
       shortcutsHint: "Shortcuts: Space = found · → = skip · P = pause · Esc = quit",
       timeUpTitle: "⏱ Time's up!",
       wordsFound: "word(s) found",
+      foundWordsHeading: "Found",
+      skippedWordsHeading: "Skipped",
       nextPlayerBtn: "Next player",
       mainMenuLink: "Main menu",
       quitTitle: "End game?",
@@ -75,6 +77,8 @@
       shortcutsHint: "Raccourcis : Espace = trouvé · → = passer · P = pause · Échap = quitter",
       timeUpTitle: "⏱ Temps écoulé !",
       wordsFound: "expression(s) trouvée(s)",
+      foundWordsHeading: "Trouvé",
+      skippedWordsHeading: "Passé",
       nextPlayerBtn: "Joueur suivant",
       mainMenuLink: "Menu principal",
       quitTitle: "Arrêter la partie ?",
@@ -117,10 +121,13 @@
     pauseOverlay: $("pause-overlay"),
     finalScore: $("final-score"),
     finalSkips: $("final-skips"),
+    roundSummary: $("round-summary"),
     modal: $("confirm-modal"),
     settingsModal: $("settings-modal"),
     languageSelect: $("language-select"),
   };
+
+  const defaultLang = navigator.language && navigator.language.startsWith("fr") ? "fr" : "en";
 
   const state = {
     lists: [],            // [{ file, name }]
@@ -128,13 +135,19 @@
     index: 0,
     score: 0,
     skipsUsed: 0,
+    foundWords: [],
+    skippedWords: [],
     timeLeft: 0,
     interval: null,
     paused: false,
-    settings: { lists: [], duration: 60, maxSkips: 3, unlimited: false, lang: "en" },
+    settings: { lists: [], duration: 60, maxSkips: 3, unlimited: false, lang: defaultLang },
   };
 
   const STORAGE_KEY = "devine-expression-settings";
+  const ACTION_COOLDOWN_MS = 250;
+  let lastActionTime = 0;
+  let wakeLock = null;
+  const wordCache = new Map();
 
   function t(key, ...args) {
     const lang = TRANSLATIONS[state.settings.lang] ? state.settings.lang : "en";
@@ -177,6 +190,23 @@
   function prettifyName(file) {
     const base = file.replace(/\.txt$/i, "").replace(/_+/g, " ").trim();
     return base.charAt(0).toUpperCase() + base.slice(1);
+  }
+
+  /* ---------- Wake Lock ---------- */
+  async function requestWakeLock() {
+    if (!("wakeLock" in navigator) || wakeLock) return;
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => {
+        wakeLock = null;
+      });
+    } catch (_) { /* wake lock unavailable or denied */ }
+  }
+
+  function releaseWakeLock() {
+    if (!wakeLock) return;
+    wakeLock.release().catch(() => {});
+    wakeLock = null;
   }
 
   /* ---------- GitHub repo detection ---------- */
@@ -234,14 +264,20 @@
   }
 
   async function loadWords(file) {
+    if (wordCache.has(file)) return wordCache.get(file);
     const res = await fetch(`${CONFIG.listsDir}/${encodeURIComponent(file)}`, { cache: "no-cache" });
     if (!res.ok) throw new Error(`Unable to load ${file}`);
     const text = await res.text();
-    const words = text
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter((l) => l && !l.startsWith("#"));
-    return [...new Set(words)]; // remove duplicates
+    const words = [
+      ...new Set(
+        text
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l && !l.startsWith("#"))
+      ),
+    ];
+    wordCache.set(file, words);
+    return words;
   }
 
   // Load and merge multiple lists (without duplicates)
@@ -277,8 +313,14 @@
   }
 
   function readSettingsFromForm() {
-    const duration = Math.max(10, Math.min(600, parseInt(el.duration.value, 10) || 60));
-    const maxSkips = Math.max(0, Math.min(99, parseInt(el.maxSkips.value, 10) || 0));
+    const rawDuration = parseInt(el.duration.value, 10);
+    const duration = Number.isNaN(rawDuration) ? 60 : Math.max(10, Math.min(600, rawDuration));
+    const rawSkips = parseInt(el.maxSkips.value, 10);
+    const maxSkips = Number.isNaN(rawSkips) ? 3 : Math.max(0, Math.min(99, rawSkips));
+
+    el.duration.value = duration;
+    el.maxSkips.value = maxSkips;
+
     state.settings = {
       ...state.settings,
       lists: getSelectedLists(),
@@ -376,14 +418,18 @@
   function startRound() {
     state.score = 0;
     state.skipsUsed = 0;
+    state.foundWords = [];
+    state.skippedWords = [];
     state.timeLeft = state.settings.duration;
     state.paused = false;
+    lastActionTime = 0;
 
     el.pauseOverlay.classList.add("hidden");
     el.btnPause.textContent = "⏸";
     el.expression.textContent = currentWord();
     updateHud();
     show("screen-game");
+    requestWakeLock();
 
     clearInterval(state.interval);
     state.interval = setInterval(tick, 1000);
@@ -396,16 +442,24 @@
     if (state.timeLeft <= 0) endRound();
   }
 
+  function canTriggerAction() {
+    const now = Date.now();
+    if (now - lastActionTime < ACTION_COOLDOWN_MS) return false;
+    lastActionTime = now;
+    return true;
+  }
+
   function found() {
-    if (state.paused) return;
+    if (state.paused || !canTriggerAction()) return;
+    state.foundWords.push(currentWord());
     state.score++;
     nextWord();
     updateHud();
   }
 
   function skip() {
-    if (state.paused) return;
-    if (skipsRemaining() <= 0) return;
+    if (state.paused || skipsRemaining() <= 0 || !canTriggerAction()) return;
+    state.skippedWords.push(currentWord());
     state.skipsUsed++;
     nextWord();
     updateHud();
@@ -417,9 +471,32 @@
     el.btnPause.textContent = state.paused ? "▶" : "⏸";
   }
 
+  function renderSummaryGroup(heading, words, tagClass) {
+    if (!words.length) return null;
+    const group = document.createElement("div");
+    group.className = "summary-group";
+
+    const title = document.createElement("h3");
+    title.textContent = `${heading} (${words.length})`;
+    group.appendChild(title);
+
+    const list = document.createElement("div");
+    list.className = "summary-list";
+    words.forEach((word) => {
+      const tag = document.createElement("span");
+      tag.className = `summary-tag ${tagClass}`;
+      tag.textContent = word;
+      list.appendChild(tag);
+    });
+    group.appendChild(list);
+    return group;
+  }
+
   function endRound() {
     clearInterval(state.interval);
     state.interval = null;
+    releaseWakeLock();
+
     state.index++; // the word shown at the end won't be replayed immediately
     if (state.index >= state.words.length) {
       state.words = shuffle(state.words);
@@ -430,6 +507,13 @@
     el.finalSkips.textContent = state.settings.unlimited
       ? t("finalSkipsUnlimited", state.skipsUsed)
       : t("finalSkipsLimited", state.skipsUsed, state.settings.maxSkips);
+
+    el.roundSummary.innerHTML = "";
+    const foundGroup = renderSummaryGroup(t("foundWordsHeading"), state.foundWords, "found");
+    const skippedGroup = renderSummaryGroup(t("skippedWordsHeading"), state.skippedWords, "skip");
+    if (foundGroup) el.roundSummary.appendChild(foundGroup);
+    if (skippedGroup) el.roundSummary.appendChild(skippedGroup);
+
     show("screen-end");
 
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
@@ -459,6 +543,7 @@
     clearInterval(state.interval);
     state.interval = null;
     state.paused = false;
+    releaseWakeLock();
     show("screen-setup");
   }
 
@@ -474,6 +559,10 @@
 
   /* ---------- Initialization ---------- */
   async function init() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
     restoreSettings();
     applySettingsToForm();
     applyLanguage(state.settings.lang);
@@ -539,9 +628,16 @@
     b.addEventListener("click", () => {
       clearInterval(state.interval);
       state.interval = null;
+      releaseWakeLock();
       show("screen-setup");
     })
   );
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && $("screen-game").classList.contains("active")) {
+      requestWakeLock();
+    }
+  });
 
   // Keyboard shortcuts (desktop)
   document.addEventListener("keydown", (e) => {

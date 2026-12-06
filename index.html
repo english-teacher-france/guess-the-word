@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#4f46e5">
   <title>Guess the word</title>
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -73,6 +74,7 @@
       <h2 data-i18n="timeUpTitle">⏱ Time's up!</h2>
       <p class="final-score"><span id="final-score">0</span> <span class="final-score-label" data-i18n="wordsFound">word(s) found</span></p>
       <p id="final-skips" class="hint"></p>
+      <div id="round-summary" class="round-summary"></div>
       <button id="btn-next-turn" class="btn primary big" data-i18n="nextPlayerBtn">Next player</button>
       <button class="btn link" data-action="to-setup" data-i18n="mainMenuLink">Main menu</button>
     </section>

@@ -147,7 +147,45 @@
   const ACTION_COOLDOWN_MS = 250;
   let lastActionTime = 0;
   let wakeLock = null;
+  let audioCtx = null;
   const wordCache = new Map();
+
+  function getAudioContext() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) audioCtx = new AudioContextClass();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playBellSound() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const partials = [
+        { freq: 880, gain: 0.35, decay: 1.4 },
+        { freq: 1760, gain: 0.18, decay: 1.0 },
+        { freq: 2640, gain: 0.08, decay: 0.7 },
+      ];
+      partials.forEach(({ freq, gain, decay }) => {
+        const osc = ctx.createOscillator();
+        const amp = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        amp.gain.setValueAtTime(0.001, now);
+        amp.gain.exponentialRampToValueAtTime(gain, now + 0.01);
+        amp.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+        osc.connect(amp);
+        amp.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + decay);
+      });
+    } catch (_) { /* audio playback unavailable */ }
+  }
 
   function t(key, ...args) {
     const lang = TRANSLATIONS[state.settings.lang] ? state.settings.lang : "en";
@@ -416,6 +454,7 @@
   }
 
   function startRound() {
+    getAudioContext();
     state.score = 0;
     state.skipsUsed = 0;
     state.foundWords = [];
@@ -516,6 +555,7 @@
 
     show("screen-end");
 
+    playBellSound();
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
 

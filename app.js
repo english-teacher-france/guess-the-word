@@ -28,13 +28,11 @@
       readyHint: "The timer starts when you press the button.",
       startRoundBtn: "Start round",
       setupLink: "Settings",
-      pauseAria: "Pause",
       quitAria: "Quit game",
       settingsAria: "Settings",
-      pauseOverlay: "⏸ Paused",
       skipBtn: "Skip ⏭",
       foundBtn: "Found ✔",
-      shortcutsHint: "Shortcuts: Space = found · → = skip · P = pause · Esc = quit",
+      shortcutsHint: "Shortcuts: Space = found · → = skip · Esc = quit",
       timeUpTitle: "⏱ Time's up!",
       wordsFound: "word(s) found",
       foundWordsHeading: "Found",
@@ -68,13 +66,11 @@
       readyHint: "Le chrono démarre quand vous appuyez sur le bouton.",
       startRoundBtn: "Lancer la manche",
       setupLink: "Réglages",
-      pauseAria: "Pause",
       quitAria: "Quitter la partie",
       settingsAria: "Paramètres",
-      pauseOverlay: "⏸ Pause",
       skipBtn: "Passer ⏭",
       foundBtn: "Trouvé ✔",
-      shortcutsHint: "Raccourcis : Espace = trouvé · → = passer · P = pause · Échap = quitter",
+      shortcutsHint: "Raccourcis : Espace = trouvé · → = passer · Échap = quitter",
       timeUpTitle: "⏱ Temps écoulé !",
       wordsFound: "expression(s) trouvée(s)",
       foundWordsHeading: "Trouvé",
@@ -116,9 +112,7 @@
     expression: $("expression"),
     btnFound: $("btn-found"),
     btnSkip: $("btn-skip"),
-    btnPause: $("btn-pause"),
     btnQuit: $("btn-quit"),
-    pauseOverlay: $("pause-overlay"),
     finalScore: $("final-score"),
     finalSkips: $("final-skips"),
     roundSummary: $("round-summary"),
@@ -139,7 +133,6 @@
     skippedWords: [],
     timeLeft: 0,
     interval: null,
-    paused: false,
     settings: { lists: [], duration: 60, maxSkips: 3, unlimited: false, lang: defaultLang },
   };
 
@@ -463,11 +456,8 @@
     state.foundWords = [];
     state.skippedWords = [];
     state.timeLeft = state.settings.duration;
-    state.paused = false;
     lastActionTime = 0;
 
-    el.pauseOverlay.classList.add("hidden");
-    el.btnPause.textContent = "⏸";
     el.expression.textContent = currentWord();
     updateHud();
     show("screen-game");
@@ -478,7 +468,6 @@
   }
 
   function tick() {
-    if (state.paused) return;
     state.timeLeft--;
     updateHud();
     if (state.timeLeft <= 0) endRound();
@@ -492,7 +481,7 @@
   }
 
   function found() {
-    if (state.paused || !canTriggerAction()) return;
+    if (!canTriggerAction()) return;
     state.foundWords.push(currentWord());
     state.score++;
     nextWord();
@@ -500,17 +489,11 @@
   }
 
   function skip() {
-    if (state.paused || skipsRemaining() <= 0 || !canTriggerAction()) return;
+    if (skipsRemaining() <= 0 || !canTriggerAction()) return;
     state.skippedWords.push(currentWord());
     state.skipsUsed++;
     nextWord();
     updateHud();
-  }
-
-  function togglePause() {
-    state.paused = !state.paused;
-    el.pauseOverlay.classList.toggle("hidden", !state.paused);
-    el.btnPause.textContent = state.paused ? "▶" : "⏸";
   }
 
   function renderSummaryGroup(heading, words, tagClass) {
@@ -535,6 +518,7 @@
   }
 
   function endRound() {
+    closeConfirm();
     clearInterval(state.interval);
     state.interval = null;
     releaseWakeLock();
@@ -563,11 +547,7 @@
   }
 
   /* ---------- Quit game ---------- */
-  let wasPausedBeforeConfirm = false;
-
   function askQuit() {
-    wasPausedBeforeConfirm = state.paused;
-    if (!state.paused) togglePause();
     el.modal.classList.remove("hidden");
     $("confirm-no").focus();
   }
@@ -578,14 +558,12 @@
 
   function cancelQuit() {
     closeConfirm();
-    if (!wasPausedBeforeConfirm && state.paused) togglePause();
   }
 
   function confirmQuit() {
     closeConfirm();
     clearInterval(state.interval);
     state.interval = null;
-    state.paused = false;
     releaseWakeLock();
     show("screen-setup");
   }
@@ -657,7 +635,6 @@
   $("btn-go").addEventListener("click", startRound);
   el.btnFound.addEventListener("click", found);
   el.btnSkip.addEventListener("click", skip);
-  el.btnPause.addEventListener("click", togglePause);
   el.btnQuit.addEventListener("click", askQuit);
   $("btn-next-turn").addEventListener("click", () => show("screen-ready"));
 
@@ -700,7 +677,6 @@
     if (!$("screen-game").classList.contains("active")) return;
     if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); found(); }
     if (e.code === "ArrowRight") skip();
-    if (e.code === "KeyP") togglePause();
     if (e.code === "Escape") askQuit();
   });
 

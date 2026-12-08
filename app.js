@@ -171,18 +171,21 @@
         { freq: 1760, gain: 0.18, decay: 1.0 },
         { freq: 2640, gain: 0.08, decay: 0.7 },
       ];
-      partials.forEach(({ freq, gain, decay }) => {
-        const osc = ctx.createOscillator();
-        const amp = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, now);
-        amp.gain.setValueAtTime(0.001, now);
-        amp.gain.exponentialRampToValueAtTime(gain, now + 0.01);
-        amp.gain.exponentialRampToValueAtTime(0.0001, now + decay);
-        osc.connect(amp);
-        amp.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + decay);
+      [0, 0.45].forEach((offset) => {
+        const start = now + offset;
+        partials.forEach(({ freq, gain, decay }) => {
+          const osc = ctx.createOscillator();
+          const amp = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          amp.gain.setValueAtTime(0.001, start);
+          amp.gain.exponentialRampToValueAtTime(gain, start + 0.01);
+          amp.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+          osc.connect(amp);
+          amp.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + decay);
+        });
       });
     } catch (_) { /* audio playback unavailable */ }
   }

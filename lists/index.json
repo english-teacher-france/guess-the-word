@@ -1,4 +1,5 @@
 [
   { "file": "A1-B2.txt", "name": "Général A1-B2" },
   { "file": "B2-C1.txt", "name": "Général B2-C1" }
+  { "file": "C1.txt", "name": "C1" }
 ]

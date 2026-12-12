@@ -19,7 +19,7 @@
   /* ---------- Translations ---------- */
   const TRANSLATIONS = {
     en: {
-      listsLegend: "Lists (one or more)",
+      listsLegend: "Difficulty level",
       durationLabel: "Round duration (seconds)",
       maxSkipsLabel: "Allowed skips per round",
       unlimitedSkips: "Unlimited skips",
@@ -46,10 +46,10 @@
       settingsTitle: "⚙️ Settings",
       languageLabel: "Language",
       closeBtn: "Close",
-      selectAtLeastOne: "Select at least one list.",
-      listInfoCount: (words, files) => `${words} word(s) in ${files} selected list(s)`,
+      selectAtLeastOne: "Select a difficulty level.",
+      listInfoCount: (words) => `${words} word(s) in this level`,
       noListsAvailable: "No lists available.",
-      selectedListsEmpty: "The selected lists are empty.",
+      selectedListsEmpty: "The selected list is empty.",
       skipsUnlimited: "Skips: ∞",
       skipsLeft: (n) => `Skips: ${n}`,
       finalSkipsUnlimited: (used) => `${used} skip(s) used`,
@@ -57,7 +57,7 @@
       loadListsError: "Unable to load lists. Check the \"lists\" folder (or set owner/repo in CONFIG).",
     },
     fr: {
-      listsLegend: "Listes (une ou plusieurs)",
+      listsLegend: "Niveau de difficulté",
       durationLabel: "Durée d'une manche (secondes)",
       maxSkipsLabel: "Passes autorisées par manche",
       unlimitedSkips: "Passes illimitées",
@@ -84,10 +84,10 @@
       settingsTitle: "⚙️ Paramètres",
       languageLabel: "Langue",
       closeBtn: "Fermer",
-      selectAtLeastOne: "Sélectionnez au moins une liste.",
-      listInfoCount: (words, files) => `${words} expression(s) dans ${files} liste(s) sélectionnée(s)`,
+      selectAtLeastOne: "Sélectionnez un niveau de difficulté.",
+      listInfoCount: (words) => `${words} expression(s) dans ce niveau`,
       noListsAvailable: "Aucune liste disponible.",
-      selectedListsEmpty: "Les listes sélectionnées sont vides.",
+      selectedListsEmpty: "La liste sélectionnée est vide.",
       skipsUnlimited: "Passes : ∞",
       skipsLeft: (n) => `Passes : ${n}`,
       finalSkipsUnlimited: (used) => `${used} passe(s) utilisée(s)`,
@@ -342,8 +342,8 @@
   }
 
   function getSelectedLists() {
-    return Array.from(el.listSelect.querySelectorAll('input[type="checkbox"]:checked'))
-      .map((cb) => cb.value);
+    return Array.from(el.listSelect.querySelectorAll('input[type="radio"]:checked'))
+      .map((rb) => rb.value);
   }
 
   function readSettingsFromForm() {
@@ -596,19 +596,21 @@
       return;
     }
 
-    // Initial selection: saved settings, otherwise first list
-    let selected = state.settings.lists.filter((f) => state.lists.some((l) => l.file === f));
-    if (!selected.length && state.lists.length) selected = [state.lists[0].file];
+    // Initial selection: saved settings, otherwise A1 by default, otherwise first list
+    const savedValid = state.settings.lists.find((f) => state.lists.some((l) => l.file === f));
+    const defaultA1 = state.lists.find((l) => l.file === "A1_level.txt" || l.name === "A1");
+    const selected = savedValid || (defaultA1 ? defaultA1.file : state.lists[0]?.file);
 
     el.listSelect.innerHTML = "";
     state.lists.forEach((l) => {
       const label = document.createElement("label");
       label.className = "checkbox";
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.value = l.file;
-      cb.checked = selected.includes(l.file);
-      label.appendChild(cb);
+      const rb = document.createElement("input");
+      rb.type = "radio";
+      rb.name = "difficulty-level";
+      rb.value = l.file;
+      rb.checked = l.file === selected;
+      label.appendChild(rb);
       label.appendChild(document.createTextNode(l.name));
       el.listSelect.appendChild(label);
     });

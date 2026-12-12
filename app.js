@@ -22,7 +22,6 @@
       listsLegend: "Difficulty level",
       durationLabel: "Round duration (seconds)",
       maxSkipsLabel: "Allowed skips per round",
-      unlimitedOption: "Unlimited",
       playBtn: "Play",
       readyTitle: "Ready?",
       readyHint: "The timer starts when you press the button.",
@@ -51,9 +50,7 @@
       listInfoCount: (words) => `${words} word(s) in this level`,
       noListsAvailable: "No lists available.",
       selectedListsEmpty: "The selected list is empty.",
-      skipsUnlimited: "Skips: ∞",
       skipsLeft: (n) => `Skips: ${n}`,
-      finalSkipsUnlimited: (used) => `${used} skip(s) used`,
       finalSkipsLimited: (used, max) => `${used} / ${max} skip(s) used`,
       loadListsError: "Unable to load lists. Check the \"lists\" folder (or set owner/repo in CONFIG).",
     },
@@ -61,7 +58,6 @@
       listsLegend: "Niveau de difficulté",
       durationLabel: "Durée d'une manche (secondes)",
       maxSkipsLabel: "Passes autorisées par manche",
-      unlimitedOption: "Illimitées",
       playBtn: "Jouer",
       readyTitle: "Prêt ?",
       readyHint: "Le chrono démarre quand vous appuyez sur le bouton.",
@@ -90,9 +86,7 @@
       listInfoCount: (words) => `${words} expression(s) dans ce niveau`,
       noListsAvailable: "Aucune liste disponible.",
       selectedListsEmpty: "La liste sélectionnée est vide.",
-      skipsUnlimited: "Passes : ∞",
       skipsLeft: (n) => `Passes : ${n}`,
-      finalSkipsUnlimited: (used) => `${used} passe(s) utilisée(s)`,
       finalSkipsLimited: (used, max) => `${used} / ${max} passe(s) utilisée(s)`,
       loadListsError: "Impossible de charger les listes. Vérifiez le dossier « lists » (ou renseignez owner/repo dans CONFIG).",
     },
@@ -134,7 +128,7 @@
     skippedWords: [],
     timeLeft: 0,
     interval: null,
-    settings: { lists: [], duration: 60, maxSkips: 3, unlimited: false, lang: defaultLang },
+    settings: { lists: [], duration: 60, maxSkips: 3, lang: defaultLang },
   };
 
   const STORAGE_KEY = "devine-expression-settings";
@@ -337,6 +331,7 @@
           saved.lists = saved.list ? [saved.list] : [];
         }
         delete saved.list;
+        delete saved.unlimited;
         Object.assign(state.settings, saved);
       }
     } catch (_) { /* ignore */ }
@@ -350,16 +345,14 @@
   function readSettingsFromForm() {
     const rawDuration = parseInt(el.duration.value, 10);
     const duration = [30, 60, 90, 120].includes(rawDuration) ? rawDuration : 60;
-    const unlimited = el.maxSkips.value === "unlimited";
     const rawSkips = parseInt(el.maxSkips.value, 10);
-    const maxSkips = unlimited ? state.settings.maxSkips : ([3, 5, 10].includes(rawSkips) ? rawSkips : 3);
+    const maxSkips = [3, 5, 10].includes(rawSkips) ? rawSkips : 3;
 
     state.settings = {
       ...state.settings,
       lists: getSelectedLists(),
       duration,
       maxSkips,
-      unlimited,
     };
     saveSettings();
   }
@@ -368,13 +361,9 @@
     el.duration.value = [30, 60, 90, 120].includes(state.settings.duration)
       ? String(state.settings.duration)
       : "60";
-    if (state.settings.unlimited) {
-      el.maxSkips.value = "unlimited";
-    } else {
-      el.maxSkips.value = [3, 5, 10].includes(state.settings.maxSkips)
-        ? String(state.settings.maxSkips)
-        : "3";
-    }
+    el.maxSkips.value = [3, 5, 10].includes(state.settings.maxSkips)
+      ? String(state.settings.maxSkips)
+      : "3";
     el.languageSelect.value = state.settings.lang || "en";
   }
 
@@ -434,9 +423,7 @@
   }
 
   function skipsRemaining() {
-    return state.settings.unlimited
-      ? Infinity
-      : Math.max(0, state.settings.maxSkips - state.skipsUsed);
+    return Math.max(0, state.settings.maxSkips - state.skipsUsed);
   }
 
   function updateHud() {
@@ -444,14 +431,9 @@
     el.timer.classList.toggle("warning", state.timeLeft <= 10);
     el.score.textContent = `✔ ${state.score}`;
 
-    if (state.settings.unlimited) {
-      el.skips.textContent = t("skipsUnlimited");
-      el.btnSkip.disabled = false;
-    } else {
-      const left = skipsRemaining();
-      el.skips.textContent = t("skipsLeft", left);
-      el.btnSkip.disabled = left <= 0;
-    }
+    const left = skipsRemaining();
+    el.skips.textContent = t("skipsLeft", left);
+    el.btnSkip.disabled = left <= 0;
   }
 
   function startRound() {
@@ -535,9 +517,7 @@
     }
 
     el.finalScore.textContent = state.score;
-    el.finalSkips.textContent = state.settings.unlimited
-      ? t("finalSkipsUnlimited", state.skipsUsed)
-      : t("finalSkipsLimited", state.skipsUsed, state.settings.maxSkips);
+    el.finalSkips.textContent = t("finalSkipsLimited", state.skipsUsed, state.settings.maxSkips);
 
     el.roundSummary.innerHTML = "";
     const foundGroup = renderSummaryGroup(t("foundWordsHeading"), state.foundWords, "found");

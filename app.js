@@ -288,12 +288,12 @@
 
   async function loadLists() {
     try {
-      const lists = await loadListsFromApi();
+      const lists = await loadListsFromIndex();
       if (lists.length) return lists;
-      throw new Error("No .txt file found via API");
+      throw new Error("No list found in index.json");
     } catch (err) {
-      console.warn("GitHub API unavailable, trying index.json:", err.message);
-      return loadListsFromIndex();
+      console.warn("index.json unavailable, trying GitHub API:", err.message);
+      return loadListsFromApi();
     }
   }
 

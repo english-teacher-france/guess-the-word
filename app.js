@@ -19,7 +19,7 @@
   /* ---------- Translations ---------- */
   const TRANSLATIONS = {
     en: {
-      listsLegend: "Lists (one or more)",
+      listsLegend: "Difficulty level",
       durationLabel: "Round duration (seconds)",
       maxSkipsLabel: "Allowed skips per round",
       unlimitedSkips: "Unlimited skips",
@@ -28,13 +28,11 @@
       readyHint: "The timer starts when you press the button.",
       startRoundBtn: "Start round",
       setupLink: "Settings",
-      pauseAria: "Pause",
       quitAria: "Quit game",
       settingsAria: "Settings",
-      pauseOverlay: "⏸ Paused",
       skipBtn: "Skip ⏭",
       foundBtn: "Found ✔",
-      shortcutsHint: "Shortcuts: Space = found · → = skip · P = pause · Esc = quit",
+      shortcutsHint: "Shortcuts: Space = found · → = skip · Esc = quit",
       timeUpTitle: "⏱ Time's up!",
       wordsFound: "word(s) found",
       foundWordsHeading: "Found",
@@ -48,10 +46,10 @@
       settingsTitle: "⚙️ Settings",
       languageLabel: "Language",
       closeBtn: "Close",
-      selectAtLeastOne: "Select at least one list.",
-      listInfoCount: (words, files) => `${words} word(s) in ${files} selected list(s)`,
+      selectAtLeastOne: "Select a difficulty level.",
+      listInfoCount: (words) => `${words} word(s) in this level`,
       noListsAvailable: "No lists available.",
-      selectedListsEmpty: "The selected lists are empty.",
+      selectedListsEmpty: "The selected list is empty.",
       skipsUnlimited: "Skips: ∞",
       skipsLeft: (n) => `Skips: ${n}`,
       finalSkipsUnlimited: (used) => `${used} skip(s) used`,
@@ -59,7 +57,7 @@
       loadListsError: "Unable to load lists. Check the \"lists\" folder (or set owner/repo in CONFIG).",
     },
     fr: {
-      listsLegend: "Listes (une ou plusieurs)",
+      listsLegend: "Niveau de difficulté",
       durationLabel: "Durée d'une manche (secondes)",
       maxSkipsLabel: "Passes autorisées par manche",
       unlimitedSkips: "Passes illimitées",
@@ -68,13 +66,11 @@
       readyHint: "Le chrono démarre quand vous appuyez sur le bouton.",
       startRoundBtn: "Lancer la manche",
       setupLink: "Réglages",
-      pauseAria: "Pause",
       quitAria: "Quitter la partie",
       settingsAria: "Paramètres",
-      pauseOverlay: "⏸ Pause",
       skipBtn: "Passer ⏭",
       foundBtn: "Trouvé ✔",
-      shortcutsHint: "Raccourcis : Espace = trouvé · → = passer · P = pause · Échap = quitter",
+      shortcutsHint: "Raccourcis : Espace = trouvé · → = passer · Échap = quitter",
       timeUpTitle: "⏱ Temps écoulé !",
       wordsFound: "expression(s) trouvée(s)",
       foundWordsHeading: "Trouvé",
@@ -88,10 +84,10 @@
       settingsTitle: "⚙️ Paramètres",
       languageLabel: "Langue",
       closeBtn: "Fermer",
-      selectAtLeastOne: "Sélectionnez au moins une liste.",
-      listInfoCount: (words, files) => `${words} expression(s) dans ${files} liste(s) sélectionnée(s)`,
+      selectAtLeastOne: "Sélectionnez un niveau de difficulté.",
+      listInfoCount: (words) => `${words} expression(s) dans ce niveau`,
       noListsAvailable: "Aucune liste disponible.",
-      selectedListsEmpty: "Les listes sélectionnées sont vides.",
+      selectedListsEmpty: "La liste sélectionnée est vide.",
       skipsUnlimited: "Passes : ∞",
       skipsLeft: (n) => `Passes : ${n}`,
       finalSkipsUnlimited: (used) => `${used} passe(s) utilisée(s)`,
@@ -116,9 +112,7 @@
     expression: $("expression"),
     btnFound: $("btn-found"),
     btnSkip: $("btn-skip"),
-    btnPause: $("btn-pause"),
     btnQuit: $("btn-quit"),
-    pauseOverlay: $("pause-overlay"),
     finalScore: $("final-score"),
     finalSkips: $("final-skips"),
     roundSummary: $("round-summary"),
@@ -139,7 +133,6 @@
     skippedWords: [],
     timeLeft: 0,
     interval: null,
-    paused: false,
     settings: { lists: [], duration: 60, maxSkips: 3, unlimited: false, lang: defaultLang },
   };
 
@@ -147,7 +140,48 @@
   const ACTION_COOLDOWN_MS = 250;
   let lastActionTime = 0;
   let wakeLock = null;
+  let audioCtx = null;
   const wordCache = new Map();
+
+  function getAudioContext() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) audioCtx = new AudioContextClass();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playBellSound() {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const partials = [
+        { freq: 880, gain: 0.35, decay: 1.4 },
+        { freq: 1760, gain: 0.18, decay: 1.0 },
+        { freq: 2640, gain: 0.08, decay: 0.7 },
+      ];
+      [0, 0.45].forEach((offset) => {
+        const start = now + offset;
+        partials.forEach(({ freq, gain, decay }) => {
+          const osc = ctx.createOscillator();
+          const amp = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start);
+          amp.gain.setValueAtTime(0.001, start);
+          amp.gain.exponentialRampToValueAtTime(gain, start + 0.01);
+          amp.gain.exponentialRampToValueAtTime(0.0001, start + decay);
+          osc.connect(amp);
+          amp.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + decay);
+        });
+      });
+    } catch (_) { /* audio playback unavailable */ }
+  }
 
   function t(key, ...args) {
     const lang = TRANSLATIONS[state.settings.lang] ? state.settings.lang : "en";
@@ -254,12 +288,12 @@
 
   async function loadLists() {
     try {
-      const lists = await loadListsFromApi();
+      const lists = await loadListsFromIndex();
       if (lists.length) return lists;
-      throw new Error("No .txt file found via API");
+      throw new Error("No list found in index.json");
     } catch (err) {
-      console.warn("GitHub API unavailable, trying index.json:", err.message);
-      return loadListsFromIndex();
+      console.warn("index.json unavailable, trying GitHub API:", err.message);
+      return loadListsFromApi();
     }
   }
 
@@ -308,8 +342,8 @@
   }
 
   function getSelectedLists() {
-    return Array.from(el.listSelect.querySelectorAll('input[type="checkbox"]:checked'))
-      .map((cb) => cb.value);
+    return Array.from(el.listSelect.querySelectorAll('input[type="radio"]:checked'))
+      .map((rb) => rb.value);
   }
 
   function readSettingsFromForm() {
@@ -416,16 +450,14 @@
   }
 
   function startRound() {
+    getAudioContext();
     state.score = 0;
     state.skipsUsed = 0;
     state.foundWords = [];
     state.skippedWords = [];
     state.timeLeft = state.settings.duration;
-    state.paused = false;
     lastActionTime = 0;
 
-    el.pauseOverlay.classList.add("hidden");
-    el.btnPause.textContent = "⏸";
     el.expression.textContent = currentWord();
     updateHud();
     show("screen-game");
@@ -436,7 +468,6 @@
   }
 
   function tick() {
-    if (state.paused) return;
     state.timeLeft--;
     updateHud();
     if (state.timeLeft <= 0) endRound();
@@ -450,7 +481,7 @@
   }
 
   function found() {
-    if (state.paused || !canTriggerAction()) return;
+    if (!canTriggerAction()) return;
     state.foundWords.push(currentWord());
     state.score++;
     nextWord();
@@ -458,17 +489,11 @@
   }
 
   function skip() {
-    if (state.paused || skipsRemaining() <= 0 || !canTriggerAction()) return;
+    if (skipsRemaining() <= 0 || !canTriggerAction()) return;
     state.skippedWords.push(currentWord());
     state.skipsUsed++;
     nextWord();
     updateHud();
-  }
-
-  function togglePause() {
-    state.paused = !state.paused;
-    el.pauseOverlay.classList.toggle("hidden", !state.paused);
-    el.btnPause.textContent = state.paused ? "▶" : "⏸";
   }
 
   function renderSummaryGroup(heading, words, tagClass) {
@@ -493,6 +518,7 @@
   }
 
   function endRound() {
+    closeConfirm();
     clearInterval(state.interval);
     state.interval = null;
     releaseWakeLock();
@@ -516,15 +542,12 @@
 
     show("screen-end");
 
+    playBellSound();
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
 
   /* ---------- Quit game ---------- */
-  let wasPausedBeforeConfirm = false;
-
   function askQuit() {
-    wasPausedBeforeConfirm = state.paused;
-    if (!state.paused) togglePause();
     el.modal.classList.remove("hidden");
     $("confirm-no").focus();
   }
@@ -535,14 +558,12 @@
 
   function cancelQuit() {
     closeConfirm();
-    if (!wasPausedBeforeConfirm && state.paused) togglePause();
   }
 
   function confirmQuit() {
     closeConfirm();
     clearInterval(state.interval);
     state.interval = null;
-    state.paused = false;
     releaseWakeLock();
     show("screen-setup");
   }
@@ -575,19 +596,21 @@
       return;
     }
 
-    // Initial selection: saved settings, otherwise first list
-    let selected = state.settings.lists.filter((f) => state.lists.some((l) => l.file === f));
-    if (!selected.length && state.lists.length) selected = [state.lists[0].file];
+    // Initial selection: saved settings, otherwise A1 by default, otherwise first list
+    const savedValid = state.settings.lists.find((f) => state.lists.some((l) => l.file === f));
+    const defaultA1 = state.lists.find((l) => l.file === "A1_level.txt" || l.name === "A1");
+    const selected = savedValid || (defaultA1 ? defaultA1.file : state.lists[0]?.file);
 
     el.listSelect.innerHTML = "";
     state.lists.forEach((l) => {
       const label = document.createElement("label");
       label.className = "checkbox";
-      const cb = document.createElement("input");
-      cb.type = "checkbox";
-      cb.value = l.file;
-      cb.checked = selected.includes(l.file);
-      label.appendChild(cb);
+      const rb = document.createElement("input");
+      rb.type = "radio";
+      rb.name = "difficulty-level";
+      rb.value = l.file;
+      rb.checked = l.file === selected;
+      label.appendChild(rb);
       label.appendChild(document.createTextNode(l.name));
       el.listSelect.appendChild(label);
     });
@@ -614,7 +637,6 @@
   $("btn-go").addEventListener("click", startRound);
   el.btnFound.addEventListener("click", found);
   el.btnSkip.addEventListener("click", skip);
-  el.btnPause.addEventListener("click", togglePause);
   el.btnQuit.addEventListener("click", askQuit);
   $("btn-next-turn").addEventListener("click", () => show("screen-ready"));
 
@@ -657,7 +679,6 @@
     if (!$("screen-game").classList.contains("active")) return;
     if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); found(); }
     if (e.code === "ArrowRight") skip();
-    if (e.code === "KeyP") togglePause();
     if (e.code === "Escape") askQuit();
   });
 

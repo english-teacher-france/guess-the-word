@@ -1,5 +1,7 @@
 [
-  { "file": "A1-B2.txt", "name": "Général A1-B2" },
-  { "file": "B2-C1.txt", "name": "Général B2-C1" }
-  { "file": "C1.txt", "name": "C1" }
+  { "file": "A1_level.txt", "name": "A1" },
+  { "file": "A2_level.txt", "name": "A2" }
+  { "file": "B1_level.txt", "name": "B2" }
+  { "file": "B2+_level.txt", "name": "B2+" }
+  { "file": "C1_level.txt", "name": "C1" }
 ]

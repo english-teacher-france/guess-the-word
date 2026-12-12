@@ -22,7 +22,7 @@
       listsLegend: "Difficulty level",
       durationLabel: "Round duration (seconds)",
       maxSkipsLabel: "Allowed skips per round",
-      unlimitedSkips: "Unlimited skips",
+      unlimitedOption: "Unlimited",
       playBtn: "Play",
       readyTitle: "Ready?",
       readyHint: "The timer starts when you press the button.",
@@ -60,7 +60,7 @@
       listsLegend: "Niveau de difficulté",
       durationLabel: "Durée d'une manche (secondes)",
       maxSkipsLabel: "Passes autorisées par manche",
-      unlimitedSkips: "Passes illimitées",
+      unlimitedOption: "Illimitées",
       playBtn: "Jouer",
       readyTitle: "Prêt ?",
       readyHint: "Le chrono démarre quand vous appuyez sur le bouton.",
@@ -104,7 +104,6 @@
     listInfo: $("list-info"),
     duration: $("duration"),
     maxSkips: $("max-skips"),
-    unlimited: $("unlimited-skips"),
     setupError: $("setup-error"),
     timer: $("timer"),
     skips: $("skips"),
@@ -348,28 +347,32 @@
 
   function readSettingsFromForm() {
     const rawDuration = parseInt(el.duration.value, 10);
-    const duration = Number.isNaN(rawDuration) ? 60 : Math.max(10, Math.min(600, rawDuration));
+    const duration = [30, 60, 90, 120].includes(rawDuration) ? rawDuration : 60;
+    const unlimited = el.maxSkips.value === "unlimited";
     const rawSkips = parseInt(el.maxSkips.value, 10);
-    const maxSkips = Number.isNaN(rawSkips) ? 3 : Math.max(0, Math.min(99, rawSkips));
-
-    el.duration.value = duration;
-    el.maxSkips.value = maxSkips;
+    const maxSkips = unlimited ? state.settings.maxSkips : ([3, 5, 10].includes(rawSkips) ? rawSkips : 3);
 
     state.settings = {
       ...state.settings,
       lists: getSelectedLists(),
       duration,
       maxSkips,
-      unlimited: el.unlimited.checked,
+      unlimited,
     };
     saveSettings();
   }
 
   function applySettingsToForm() {
-    el.duration.value = state.settings.duration;
-    el.maxSkips.value = state.settings.maxSkips;
-    el.unlimited.checked = state.settings.unlimited;
-    el.maxSkips.disabled = state.settings.unlimited;
+    el.duration.value = [30, 60, 90, 120].includes(state.settings.duration)
+      ? String(state.settings.duration)
+      : "60";
+    if (state.settings.unlimited) {
+      el.maxSkips.value = "unlimited";
+    } else {
+      el.maxSkips.value = [3, 5, 10].includes(state.settings.maxSkips)
+        ? String(state.settings.maxSkips)
+        : "3";
+    }
     el.languageSelect.value = state.settings.lang || "en";
   }
 
@@ -619,9 +622,6 @@
 
   /* ---------- Events ---------- */
   el.listSelect.addEventListener("change", updateListInfo);
-  el.unlimited.addEventListener("change", () => {
-    el.maxSkips.disabled = el.unlimited.checked;
-  });
 
   $("btn-settings").addEventListener("click", openSettings);
   $("settings-close").addEventListener("click", closeSettings);

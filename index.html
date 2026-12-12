@@ -25,15 +25,20 @@
       <p id="list-info" class="hint"></p>
 
       <label for="duration" data-i18n="durationLabel">Round duration (seconds)</label>
-      <input type="number" id="duration" min="10" max="600" step="5" value="60">
+      <select id="duration">
+        <option value="30">30</option>
+        <option value="60" selected>60</option>
+        <option value="90">90</option>
+        <option value="120">120</option>
+      </select>
 
       <label for="max-skips" data-i18n="maxSkipsLabel">Allowed skips per round</label>
-      <input type="number" id="max-skips" min="0" max="99" value="3">
-
-      <label class="checkbox">
-        <input type="checkbox" id="unlimited-skips">
-        <span data-i18n="unlimitedSkips">Unlimited skips</span>
-      </label>
+      <select id="max-skips">
+        <option value="3" selected>3</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="unlimited" data-i18n="unlimitedOption">Unlimited</option>
+      </select>
 
       <button id="btn-start" class="btn primary big" data-i18n="playBtn">Play</button>
       <p id="setup-error" class="error"></p>

@@ -26,18 +26,26 @@
 
       <label for="duration" data-i18n="durationLabel">Round duration (seconds)</label>
       <select id="duration">
-        <option value="30">30</option>
-        <option value="60" selected>60</option>
-        <option value="90">90</option>
-        <option value="120">120</option>
+        <option value="30">30s</option>
+        <option value="60" selected>60s</option>
+        <option value="90">90s</option>
+        <option value="120">120s</option>
       </select>
 
       <label for="max-skips" data-i18n="maxSkipsLabel">Allowed skips per round</label>
       <select id="max-skips">
+        <option value="0">0</option>
         <option value="3" selected>3</option>
         <option value="5">5</option>
         <option value="10">10</option>
       </select>
+      <input type="checkbox" id="unlimited-skips" class="hidden" aria-hidden="true" tabindex="-1">
+
+      <fieldset class="players-box">
+        <legend data-i18n="playersLegend">Players / teams</legend>
+        <div id="team-count" class="preset-row" role="group" aria-label="Number of players"></div>
+        <div id="team-names" class="team-names"></div>
+      </fieldset>
 
       <button id="btn-start" class="btn primary big" data-i18n="playBtn">Play</button>
       <p id="setup-error" class="error"></p>
@@ -47,7 +55,6 @@
     <section id="screen-ready" class="screen">
       <h2 data-i18n="readyTitle">Ready?</h2>
       <p class="hint" data-i18n="readyHint">The timer starts when you press the button.</p>
-      <p class="hint" data-i18n="volumeHint">🔊 Turn up your phone's volume to hear the bell at the end of the round.</p>
       <button id="btn-go" class="btn primary big" data-i18n="startRoundBtn">Start round</button>
       <button class="btn link" data-action="to-setup" data-i18n="setupLink">Settings</button>
     </section>
@@ -55,7 +62,10 @@
     <!-- GAME SCREEN -->
     <section id="screen-game" class="screen">
       <div class="topbar">
-        <div id="timer" class="timer">60</div>
+        <div class="timer-ring" aria-label="Time remaining">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="timer-track" cx="50" cy="50" r="42"></circle><circle id="timer-progress" class="timer-progress" cx="50" cy="50" r="42"></circle></svg>
+          <div id="timer" class="timer">60</div>
+        </div>
         <div id="skips" class="skips">Skips: 3</div>
         <div id="score" class="score">✔ 0</div>
         <button id="btn-quit" class="btn small" aria-label="Quit game" data-i18n-aria="quitAria">⏹</button>
@@ -77,6 +87,7 @@
       <h2 data-i18n="timeUpTitle">⏱ Time's up!</h2>
       <p class="final-score"><span id="final-score">0</span> <span class="final-score-label" data-i18n="wordsFound">word(s) found</span></p>
       <p id="final-skips" class="hint"></p>
+      <div id="team-scores" class="team-scores"></div>
       <div id="round-summary" class="round-summary"></div>
       <button id="btn-next-turn" class="btn primary big" data-i18n="nextPlayerBtn">Next player</button>
       <button class="btn link" data-action="to-setup" data-i18n="mainMenuLink">Main menu</button>
@@ -105,6 +116,11 @@
             <option value="fr">Français</option>
           </select>
         </div>
+        <div class="settings-field">
+          <label for="theme-select" data-i18n="themeLabel">Appearance</label>
+          <select id="theme-select"><option value="auto" data-i18n="themeAuto">System</option><option value="light" data-i18n="themeLight">Light</option><option value="dark" data-i18n="themeDark">Dark</option></select>
+        </div>
+        <label class="checkbox settings-checkbox"><input type="checkbox" id="mute-toggle"><span data-i18n="muteLabel">Mute sounds and haptics</span></label>
         <div class="modal-actions">
           <button id="settings-close" class="btn primary" data-i18n="closeBtn">Close</button>
         </div>
@@ -114,5 +130,6 @@
   </main>
 
   <script src="app.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>

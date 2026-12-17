@@ -24,27 +24,21 @@
       </fieldset>
       <p id="list-info" class="hint"></p>
 
-      <label data-i18n="durationLabel">Round duration (seconds)</label>
-      <div class="setting-stepper" data-control="duration" aria-label="Round duration">
-        <button type="button" class="stepper-btn" data-step="-5" aria-label="Decrease duration">−</button>
-        <output id="duration-display" class="stepper-value">60s</output>
-        <button type="button" class="stepper-btn" data-step="5" aria-label="Increase duration">+</button>
-      </div>
-      <div class="preset-row" id="duration-presets" aria-label="Duration presets">
-        <button type="button" class="preset" data-value="30">30s</button><button type="button" class="preset active" data-value="60">60s</button><button type="button" class="preset" data-value="90">90s</button>
-      </div>
-      <input type="hidden" id="duration" value="60">
+      <label for="duration" data-i18n="durationLabel">Round duration (seconds)</label>
+      <select id="duration">
+        <option value="30">30s</option>
+        <option value="60" selected>60s</option>
+        <option value="90">90s</option>
+        <option value="120">120s</option>
+      </select>
 
-      <label data-i18n="maxSkipsLabel">Allowed skips per round</label>
-      <div class="setting-stepper" data-control="skips" aria-label="Allowed skips">
-        <button type="button" class="stepper-btn" data-step="-1" aria-label="Decrease skips">−</button>
-        <output id="skips-display" class="stepper-value">3</output>
-        <button type="button" class="stepper-btn" data-step="1" aria-label="Increase skips">+</button>
-      </div>
-      <div class="preset-row" id="skip-presets" aria-label="Skip presets">
-        <button type="button" class="preset" data-value="0">0</button><button type="button" class="preset active" data-value="3">3</button><button type="button" class="preset" data-value="5">5</button><button type="button" class="preset" data-value="infinity">∞</button>
-      </div>
-      <input type="hidden" id="max-skips" value="3">
+      <label for="max-skips" data-i18n="maxSkipsLabel">Allowed skips per round</label>
+      <select id="max-skips">
+        <option value="0">0</option>
+        <option value="3" selected>3</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
       <input type="checkbox" id="unlimited-skips" class="hidden" aria-hidden="true" tabindex="-1">
 
       <fieldset class="players-box">

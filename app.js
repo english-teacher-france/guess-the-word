@@ -137,8 +137,6 @@
     muteToggle: $("mute-toggle"),
     timerProgress: $("timer-progress"),
     card: $("card"),
-    durationDisplay: $("duration-display"),
-    skipsDisplay: $("skips-display"),
     teamCount: $("team-count"),
     teamNames: $("team-names"),
     teamScores: $("team-scores"),
@@ -374,13 +372,6 @@
       .map((rb) => rb.value);
   }
 
-  function syncPresetControls() {
-    el.durationDisplay.textContent = `${el.duration.value}s`;
-    el.skipsDisplay.textContent = el.unlimited.checked ? "∞" : el.maxSkips.value;
-    document.querySelectorAll("#duration-presets .preset").forEach((button) => button.classList.toggle("active", button.dataset.value === el.duration.value));
-    document.querySelectorAll("#skip-presets .preset").forEach((button) => button.classList.toggle("active", button.dataset.value === (el.unlimited.checked ? "infinity" : el.maxSkips.value)));
-  }
-
   function renderTeamEditor() {
     el.teamCount.innerHTML = "";
     for (let count = 3; count <= 6; count++) {
@@ -412,25 +403,34 @@
     const rawSkips = parseInt(el.maxSkips.value, 10);
     const maxSkips = Number.isNaN(rawSkips) ? 3 : Math.max(0, Math.min(99, rawSkips));
 
-    el.duration.value = duration;
-    el.maxSkips.value = maxSkips;
+    el.duration.value = String(duration);
+    el.maxSkips.value = String(maxSkips);
 
     state.settings = {
       ...state.settings,
       lists: getSelectedLists(),
       duration,
       maxSkips,
-      unlimited: el.unlimited.checked,
+      unlimited: false,
       teams: state.teams,
     };
     saveSettings();
   }
 
   function applySettingsToForm() {
-    el.duration.value = state.settings.duration;
-    el.maxSkips.value = state.settings.maxSkips;
-    el.unlimited.checked = state.settings.unlimited;
-    el.maxSkips.disabled = state.settings.unlimited;
+    const allowedDurations = [30, 60, 90, 120];
+    const allowedSkips = [0, 3, 5, 10];
+    const duration = allowedDurations.includes(Number(state.settings.duration)) ? Number(state.settings.duration) : 60;
+    const maxSkips = allowedSkips.includes(Number(state.settings.maxSkips)) ? Number(state.settings.maxSkips) : 3;
+
+    state.settings.duration = duration;
+    state.settings.maxSkips = maxSkips;
+    state.settings.unlimited = false;
+
+    el.duration.value = String(duration);
+    el.maxSkips.value = String(maxSkips);
+    el.unlimited.checked = false;
+    el.maxSkips.disabled = false;
     el.languageSelect.value = state.settings.lang || "en";
     el.themeSelect.value = state.settings.theme || "auto";
     el.muteToggle.checked = !!state.settings.muted;
@@ -438,7 +438,6 @@
     if (state.teams.length < 3 || state.teams.length > 6) state.teams = Array.from({ length: 3 }, (_, i) => ({ name: `${state.settings.lang === "fr" ? "Joueur" : "Player"} ${i + 1}`, score: 0 }));
     document.documentElement.dataset.theme = state.settings.theme === "auto" ? "" : state.settings.theme;
     renderTeamEditor();
-    syncPresetControls();
   }
 
   async function updateListInfo() {
@@ -750,14 +749,6 @@
 
   /* ---------- Events ---------- */
   el.listSelect.addEventListener("change", updateListInfo);
-  document.querySelectorAll("#duration-presets .preset").forEach((button) => button.addEventListener("click", () => { el.duration.value = button.dataset.value; syncPresetControls(); }));
-  document.querySelectorAll("#skip-presets .preset").forEach((button) => button.addEventListener("click", () => { el.unlimited.checked = button.dataset.value === "infinity"; if (!el.unlimited.checked) el.maxSkips.value = button.dataset.value; syncPresetControls(); }));
-  document.querySelectorAll(".setting-stepper").forEach((stepper) => stepper.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-step]"); if (!button) return;
-    if (stepper.dataset.control === "duration") el.duration.value = Math.max(10, Math.min(600, Number(el.duration.value) + Number(button.dataset.step)));
-    else { el.unlimited.checked = false; el.maxSkips.value = Math.max(0, Math.min(99, Number(el.maxSkips.value) + Number(button.dataset.step))); }
-    syncPresetControls();
-  }));
   el.teamCount.addEventListener("click", (event) => { const button = event.target.closest("[data-count]"); if (button) setTeamCount(Number(button.dataset.count)); });
   el.unlimited.addEventListener("change", () => {
     el.maxSkips.disabled = el.unlimited.checked;

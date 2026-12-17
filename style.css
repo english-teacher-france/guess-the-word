@@ -18,7 +18,7 @@
 
 html, body {
   margin: 0;
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -436,3 +436,54 @@ input:disabled {
 .settings-field label {
   margin-top: 0;
 }
+
+
+/* ---------- Timer, setup controls and tactile feedback ---------- */
+.timer-ring { width: 4.15rem; height: 4.15rem; flex: 0 0 4.15rem; position: relative; display: grid; place-items: center; }
+.timer-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer-ring circle { fill: none; stroke-width: 6; }
+.timer-track { stroke: color-mix(in srgb, var(--primary) 16%, transparent); }
+.timer-progress { stroke: var(--primary); stroke-linecap: round; stroke-dasharray: 263.89; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+.timer-progress.warning { stroke: var(--danger); }
+.timer-ring .timer { position: relative; z-index: 1; min-width: 0; font-size: 1.25rem; }
+.setting-stepper { display: flex; align-items: center; justify-content: center; gap: 1.1rem; }
+.stepper-btn { border: 0; border-radius: 50%; width: 2.5rem; height: 2.5rem; background: var(--card); color: var(--primary); font: inherit; font-size: 1.4rem; box-shadow: 0 2px 8px #1112; cursor: pointer; }
+.stepper-value { min-width: 4ch; text-align: center; font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.preset-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
+.preset { border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent); background: var(--card); color: var(--text); border-radius: 999px; padding: .45rem .9rem; font: inherit; font-weight: 700; cursor: pointer; transition: .18s ease; }
+.preset.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 25%, transparent); }
+.players-box { border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent); border-radius: 14px; padding: .65rem; margin: .4rem 0; }
+.players-box legend { font-weight: 700; padding: 0 .4rem; }
+.team-names { display: grid; gap: .5rem; margin-top: .6rem; }
+.team-names input { width: 100%; border: 1px solid #c7d2fe; border-radius: 10px; padding: .65rem .8rem; font: inherit; background: var(--card); color: var(--text); }
+.topbar .timer-ring { margin-right: .1rem; }
+.card { touch-action: pan-y; transition: background-color .22s, transform .22s; }
+.card.feedback-found { animation: foundFlash .34s ease; }
+.card.feedback-skip { animation: skipFlash .34s ease; }
+.card.dragging { transition: none; }
+@keyframes foundFlash { 35% { background: color-mix(in srgb, var(--found) 28%, var(--card)); transform: translateX(10px); } }
+@keyframes skipFlash { 35% { background: color-mix(in srgb, var(--skip) 30%, var(--card)); transform: translateX(-10px); } }
+.round-summary { max-height: 38vh; overflow-y: auto; }
+.summary-tag { font: inherit; border: 0; cursor: pointer; transition: transform .15s, filter .15s; }
+.summary-tag:hover { transform: translateY(-1px); filter: brightness(.96); }
+.summary-tag::after { content: ' ↔'; font-size: .75em; opacity: .62; }
+.team-scores { display: grid; gap: .4rem; margin: .25rem 0; }
+.team-score-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; border-radius: 12px; background: var(--card); padding: .5rem .7rem; box-shadow: 0 2px 8px #0001; }
+.team-score-row.current { outline: 2px solid var(--primary); }
+.team-score-name { font-weight: 700; overflow-wrap: anywhere; }
+.team-score-total { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: auto; }
+.team-award { border: 0; border-radius: 50%; width: 2.2rem; height: 2.2rem; background: var(--found); color: #fff; font-size: 1.2rem; font-weight: 800; cursor: pointer; }
+.settings-checkbox { margin: 0 0 1rem; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #11151d; --primary: #a5b4fc; --primary-dark: #c7d2fe; --found: #4ade80; --skip: #fbbf24; --danger: #fb7185; --text: #edf1fa; --muted: #a2adbf; --card: #1c2431; }
+  :root:not([data-theme="light"]) .btn:not(.primary):not(.found):not(.skip):not(.danger) { background: #293346; color: var(--text); }
+  :root:not([data-theme="light"]) select, :root:not([data-theme="light"]) .modal-box { background: var(--card); color: var(--text); }
+  :root:not([data-theme="light"]) .modal-box p { color: var(--muted); }
+  :root:not([data-theme="light"]) .lists-box, :root:not([data-theme="light"]) .players-box { background: var(--card); }
+  :root:not([data-theme="light"]) .summary-tag.found { background: #173d2b; color: #a7f3c0; }
+  :root:not([data-theme="light"]) .summary-tag.skip { background: #493719; color: #fde68a; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #11151d; --primary: #a5b4fc; --primary-dark: #c7d2fe; --found: #4ade80; --skip: #fbbf24; --danger: #fb7185; --text: #edf1fa; --muted: #a2adbf; --card: #1c2431; }
+:root[data-theme="light"] { color-scheme: light; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

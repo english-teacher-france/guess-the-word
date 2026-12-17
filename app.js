@@ -22,10 +22,10 @@
       listsLegend: "Difficulty level",
       durationLabel: "Round duration (seconds)",
       maxSkipsLabel: "Allowed skips per round",
+      unlimitedSkips: "Unlimited skips",
       playBtn: "Play",
       readyTitle: "Ready?",
       readyHint: "The timer starts when you press the button.",
-      volumeHint: "🔊 Turn up your phone's volume to hear the bell at the end of the round.",
       startRoundBtn: "Start round",
       setupLink: "Settings",
       quitAria: "Quit game",
@@ -45,12 +45,21 @@
       quitBtn: "Quit",
       settingsTitle: "⚙️ Settings",
       languageLabel: "Language",
+      themeLabel: "Appearance",
+      themeAuto: "System",
+      themeLight: "Light",
+      themeDark: "Dark",
+      muteLabel: "Mute sounds and haptics",
+      playersLegend: "Players / teams (3–6)",
+      awardPoint: "Award one point",
       closeBtn: "Close",
       selectAtLeastOne: "Select a difficulty level.",
       listInfoCount: (words) => `${words} word(s) in this level`,
       noListsAvailable: "No lists available.",
       selectedListsEmpty: "The selected list is empty.",
+      skipsUnlimited: "Skips: ∞",
       skipsLeft: (n) => `Skips: ${n}`,
+      finalSkipsUnlimited: (used) => `${used} skip(s) used`,
       finalSkipsLimited: (used, max) => `${used} / ${max} skip(s) used`,
       loadListsError: "Unable to load lists. Check the \"lists\" folder (or set owner/repo in CONFIG).",
     },
@@ -58,10 +67,10 @@
       listsLegend: "Niveau de difficulté",
       durationLabel: "Durée d'une manche (secondes)",
       maxSkipsLabel: "Passes autorisées par manche",
+      unlimitedSkips: "Passes illimitées",
       playBtn: "Jouer",
       readyTitle: "Prêt ?",
       readyHint: "Le chrono démarre quand vous appuyez sur le bouton.",
-      volumeHint: "🔊 Monte le volume de ton téléphone pour entendre la sonnerie à la fin de la manche.",
       startRoundBtn: "Lancer la manche",
       setupLink: "Réglages",
       quitAria: "Quitter la partie",
@@ -81,12 +90,21 @@
       quitBtn: "Quitter",
       settingsTitle: "⚙️ Paramètres",
       languageLabel: "Langue",
+      themeLabel: "Apparence",
+      themeAuto: "Système",
+      themeLight: "Clair",
+      themeDark: "Sombre",
+      muteLabel: "Couper sons et vibrations",
+      playersLegend: "Joueurs / équipes (3–6)",
+      awardPoint: "Attribuer un point",
       closeBtn: "Fermer",
       selectAtLeastOne: "Sélectionnez un niveau de difficulté.",
       listInfoCount: (words) => `${words} expression(s) dans ce niveau`,
       noListsAvailable: "Aucune liste disponible.",
       selectedListsEmpty: "La liste sélectionnée est vide.",
+      skipsUnlimited: "Passes : ∞",
       skipsLeft: (n) => `Passes : ${n}`,
+      finalSkipsUnlimited: (used) => `${used} passe(s) utilisée(s)`,
       finalSkipsLimited: (used, max) => `${used} / ${max} passe(s) utilisée(s)`,
       loadListsError: "Impossible de charger les listes. Vérifiez le dossier « lists » (ou renseignez owner/repo dans CONFIG).",
     },
@@ -100,6 +118,7 @@
     listInfo: $("list-info"),
     duration: $("duration"),
     maxSkips: $("max-skips"),
+    unlimited: $("unlimited-skips"),
     setupError: $("setup-error"),
     timer: $("timer"),
     skips: $("skips"),
@@ -114,6 +133,15 @@
     modal: $("confirm-modal"),
     settingsModal: $("settings-modal"),
     languageSelect: $("language-select"),
+    themeSelect: $("theme-select"),
+    muteToggle: $("mute-toggle"),
+    timerProgress: $("timer-progress"),
+    card: $("card"),
+    durationDisplay: $("duration-display"),
+    skipsDisplay: $("skips-display"),
+    teamCount: $("team-count"),
+    teamNames: $("team-names"),
+    teamScores: $("team-scores"),
   };
 
   const defaultLang = navigator.language && navigator.language.startsWith("fr") ? "fr" : "en";
@@ -128,7 +156,9 @@
     skippedWords: [],
     timeLeft: 0,
     interval: null,
-    settings: { lists: [], duration: 60, maxSkips: 3, lang: defaultLang },
+    settings: { lists: [], duration: 60, maxSkips: 3, unlimited: false, lang: defaultLang, theme: "auto", muted: false, teams: [] },
+    teams: [],
+    currentTeam: 0,
   };
 
   const STORAGE_KEY = "devine-expression-settings";
@@ -318,6 +348,7 @@
   /* ---------- Settings ---------- */
   function saveSettings() {
     try {
+      state.settings.teams = state.teams;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
     } catch (_) { /* storage unavailable */ }
   }
@@ -331,8 +362,9 @@
           saved.lists = saved.list ? [saved.list] : [];
         }
         delete saved.list;
-        delete saved.unlimited;
         Object.assign(state.settings, saved);
+        if (!["auto", "light", "dark"].includes(state.settings.theme)) state.settings.theme = "auto";
+        state.settings.muted = !!state.settings.muted;
       }
     } catch (_) { /* ignore */ }
   }
@@ -342,29 +374,71 @@
       .map((rb) => rb.value);
   }
 
+  function syncPresetControls() {
+    el.durationDisplay.textContent = `${el.duration.value}s`;
+    el.skipsDisplay.textContent = el.unlimited.checked ? "∞" : el.maxSkips.value;
+    document.querySelectorAll("#duration-presets .preset").forEach((button) => button.classList.toggle("active", button.dataset.value === el.duration.value));
+    document.querySelectorAll("#skip-presets .preset").forEach((button) => button.classList.toggle("active", button.dataset.value === (el.unlimited.checked ? "infinity" : el.maxSkips.value)));
+  }
+
+  function renderTeamEditor() {
+    el.teamCount.innerHTML = "";
+    for (let count = 3; count <= 6; count++) {
+      const button = document.createElement("button");
+      button.type = "button"; button.className = `preset${state.teams.length === count ? " active" : ""}`;
+      button.textContent = count; button.dataset.count = count;
+      el.teamCount.appendChild(button);
+    }
+    el.teamNames.innerHTML = "";
+    state.teams.forEach((team, index) => {
+      const input = document.createElement("input");
+      input.type = "text"; input.maxLength = 32; input.value = team.name;
+      input.placeholder = `${state.settings.lang === "fr" ? "Joueur" : "Player"} ${index + 1}`;
+      input.setAttribute("aria-label", input.placeholder);
+      input.addEventListener("input", () => { team.name = input.value; saveSettings(); });
+      el.teamNames.appendChild(input);
+    });
+  }
+
+  function setTeamCount(count) {
+    const prior = state.teams.slice();
+    state.teams = Array.from({ length: count }, (_, i) => prior[i] || ({ name: `${state.settings.lang === "fr" ? "Joueur" : "Player"} ${i + 1}`, score: 0 }));
+    renderTeamEditor(); saveSettings();
+  }
+
   function readSettingsFromForm() {
     const rawDuration = parseInt(el.duration.value, 10);
-    const duration = [30, 60, 90, 120].includes(rawDuration) ? rawDuration : 60;
+    const duration = Number.isNaN(rawDuration) ? 60 : Math.max(10, Math.min(600, rawDuration));
     const rawSkips = parseInt(el.maxSkips.value, 10);
-    const maxSkips = [3, 5, 10].includes(rawSkips) ? rawSkips : 3;
+    const maxSkips = Number.isNaN(rawSkips) ? 3 : Math.max(0, Math.min(99, rawSkips));
+
+    el.duration.value = duration;
+    el.maxSkips.value = maxSkips;
 
     state.settings = {
       ...state.settings,
       lists: getSelectedLists(),
       duration,
       maxSkips,
+      unlimited: el.unlimited.checked,
+      teams: state.teams,
     };
     saveSettings();
   }
 
   function applySettingsToForm() {
-    el.duration.value = [30, 60, 90, 120].includes(state.settings.duration)
-      ? String(state.settings.duration)
-      : "60";
-    el.maxSkips.value = [3, 5, 10].includes(state.settings.maxSkips)
-      ? String(state.settings.maxSkips)
-      : "3";
+    el.duration.value = state.settings.duration;
+    el.maxSkips.value = state.settings.maxSkips;
+    el.unlimited.checked = state.settings.unlimited;
+    el.maxSkips.disabled = state.settings.unlimited;
     el.languageSelect.value = state.settings.lang || "en";
+    el.themeSelect.value = state.settings.theme || "auto";
+    el.muteToggle.checked = !!state.settings.muted;
+    state.teams = Array.isArray(state.settings.teams) ? state.settings.teams.map((team) => ({ name: team.name, score: Number(team.score) || 0 })) : [];
+    if (state.teams.length < 3 || state.teams.length > 6) state.teams = Array.from({ length: 3 }, (_, i) => ({ name: `${state.settings.lang === "fr" ? "Joueur" : "Player"} ${i + 1}`, score: 0 }));
+    document.documentElement.dataset.theme = state.settings.theme === "auto" ? "" : state.settings.theme;
+    renderTeamEditor();
+    syncPresetControls();
   }
 
   async function updateListInfo() {
@@ -384,6 +458,9 @@
   async function startGame() {
     el.setupError.textContent = "";
     readSettingsFromForm();
+    state.teams.forEach((team, index) => { team.name = el.teamNames.querySelectorAll("input")[index]?.value.trim() || `${state.settings.lang === "fr" ? "Joueur" : "Player"} ${index + 1}`; });
+    state.settings.teams = state.teams;
+    saveSettings();
 
     if (!state.lists.length) {
       el.setupError.textContent = t("noListsAvailable");
@@ -423,17 +500,27 @@
   }
 
   function skipsRemaining() {
-    return Math.max(0, state.settings.maxSkips - state.skipsUsed);
+    return state.settings.unlimited
+      ? Infinity
+      : Math.max(0, state.settings.maxSkips - state.skipsUsed);
   }
 
   function updateHud() {
     el.timer.textContent = state.timeLeft;
     el.timer.classList.toggle("warning", state.timeLeft <= 10);
+    const progress = Math.max(0, Math.min(1, state.timeLeft / Math.max(1, state.settings.duration)));
+    el.timerProgress.style.strokeDashoffset = String(263.89 * (1 - progress));
+    el.timerProgress.classList.toggle("warning", state.timeLeft <= 10);
     el.score.textContent = `✔ ${state.score}`;
 
-    const left = skipsRemaining();
-    el.skips.textContent = t("skipsLeft", left);
-    el.btnSkip.disabled = left <= 0;
+    if (state.settings.unlimited) {
+      el.skips.textContent = t("skipsUnlimited");
+      el.btnSkip.disabled = false;
+    } else {
+      const left = skipsRemaining();
+      el.skips.textContent = t("skipsLeft", left);
+      el.btnSkip.disabled = left <= 0;
+    }
   }
 
   function startRound() {
@@ -467,8 +554,32 @@
     return true;
   }
 
+  function cardFeedback(kind) {
+    el.card.classList.remove("feedback-found", "feedback-skip");
+    void el.card.offsetWidth;
+    el.card.classList.add(kind === "found" ? "feedback-found" : "feedback-skip");
+    setTimeout(() => el.card.classList.remove("feedback-found", "feedback-skip"), 380);
+  }
+
+  function actionCue(kind) {
+    if (state.settings.muted) return;
+    try {
+      const ctx = getAudioContext();
+      if (ctx) {
+        const osc = ctx.createOscillator(); const gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = kind === "found" ? 740 : 330;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.17);
+      }
+      if (navigator.vibrate) navigator.vibrate(kind === "found" ? 24 : [12, 24, 12]);
+    } catch (_) { /* audio or haptics unavailable */ }
+  }
+
   function found() {
     if (!canTriggerAction()) return;
+    cardFeedback("found"); actionCue("found");
     state.foundWords.push(currentWord());
     state.score++;
     nextWord();
@@ -477,6 +588,7 @@
 
   function skip() {
     if (skipsRemaining() <= 0 || !canTriggerAction()) return;
+    cardFeedback("skip"); actionCue("skip");
     state.skippedWords.push(currentWord());
     state.skipsUsed++;
     nextWord();
@@ -495,13 +607,46 @@
     const list = document.createElement("div");
     list.className = "summary-list";
     words.forEach((word) => {
-      const tag = document.createElement("span");
+      const tag = document.createElement("button");
+      tag.type = "button";
       tag.className = `summary-tag ${tagClass}`;
       tag.textContent = word;
+      tag.setAttribute("aria-label", `${word} — ${state.settings.lang === "fr" ? "changer trouvé/passé" : "toggle found/skipped"}`);
+      tag.addEventListener("click", () => {
+        const from = tag.classList.contains("found") ? state.foundWords : state.skippedWords;
+        const to = from === state.foundWords ? state.skippedWords : state.foundWords;
+        const index = from.indexOf(word);
+        if (index < 0) return;
+        from.splice(index, 1); to.push(word);
+        state.score = state.foundWords.length;
+        el.finalScore.textContent = state.score;
+        renderRoundSummary();
+      });
       list.appendChild(tag);
     });
     group.appendChild(list);
     return group;
+  }
+
+  function renderRoundSummary() {
+    el.roundSummary.innerHTML = "";
+    const foundGroup = renderSummaryGroup(t("foundWordsHeading"), state.foundWords, "found");
+    const skippedGroup = renderSummaryGroup(t("skippedWordsHeading"), state.skippedWords, "skip");
+    if (foundGroup) el.roundSummary.appendChild(foundGroup);
+    if (skippedGroup) el.roundSummary.appendChild(skippedGroup);
+  }
+
+  function renderTeamScores() {
+    el.teamScores.innerHTML = "";
+    state.teams.forEach((team, index) => {
+      const row = document.createElement("div"); row.className = `team-score-row${index === state.currentTeam ? " current" : ""}`;
+      const name = document.createElement("span"); name.className = "team-score-name"; name.textContent = team.name || `Player ${index + 1}`;
+      const total = document.createElement("span"); total.className = "team-score-total"; total.textContent = String(team.score);
+      const button = document.createElement("button"); button.type = "button"; button.className = "team-award"; button.textContent = "+1";
+      button.setAttribute("aria-label", `${t("awardPoint")}: ${name.textContent}`);
+      button.addEventListener("click", () => { team.score += 1; total.textContent = String(team.score); saveSettings(); });
+      row.append(name, total, button); el.teamScores.appendChild(row);
+    });
   }
 
   function endRound() {
@@ -517,18 +662,19 @@
     }
 
     el.finalScore.textContent = state.score;
-    el.finalSkips.textContent = t("finalSkipsLimited", state.skipsUsed, state.settings.maxSkips);
+    el.finalSkips.textContent = state.settings.unlimited
+      ? t("finalSkipsUnlimited", state.skipsUsed)
+      : t("finalSkipsLimited", state.skipsUsed, state.settings.maxSkips);
 
-    el.roundSummary.innerHTML = "";
-    const foundGroup = renderSummaryGroup(t("foundWordsHeading"), state.foundWords, "found");
-    const skippedGroup = renderSummaryGroup(t("skippedWordsHeading"), state.skippedWords, "skip");
-    if (foundGroup) el.roundSummary.appendChild(foundGroup);
-    if (skippedGroup) el.roundSummary.appendChild(skippedGroup);
+    renderRoundSummary();
+    renderTeamScores();
 
     show("screen-end");
 
-    playBellSound();
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    if (!state.settings.muted) {
+      playBellSound();
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
   }
 
   /* ---------- Quit game ---------- */
@@ -604,6 +750,18 @@
 
   /* ---------- Events ---------- */
   el.listSelect.addEventListener("change", updateListInfo);
+  document.querySelectorAll("#duration-presets .preset").forEach((button) => button.addEventListener("click", () => { el.duration.value = button.dataset.value; syncPresetControls(); }));
+  document.querySelectorAll("#skip-presets .preset").forEach((button) => button.addEventListener("click", () => { el.unlimited.checked = button.dataset.value === "infinity"; if (!el.unlimited.checked) el.maxSkips.value = button.dataset.value; syncPresetControls(); }));
+  document.querySelectorAll(".setting-stepper").forEach((stepper) => stepper.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-step]"); if (!button) return;
+    if (stepper.dataset.control === "duration") el.duration.value = Math.max(10, Math.min(600, Number(el.duration.value) + Number(button.dataset.step)));
+    else { el.unlimited.checked = false; el.maxSkips.value = Math.max(0, Math.min(99, Number(el.maxSkips.value) + Number(button.dataset.step))); }
+    syncPresetControls();
+  }));
+  el.teamCount.addEventListener("click", (event) => { const button = event.target.closest("[data-count]"); if (button) setTeamCount(Number(button.dataset.count)); });
+  el.unlimited.addEventListener("change", () => {
+    el.maxSkips.disabled = el.unlimited.checked;
+  });
 
   $("btn-settings").addEventListener("click", openSettings);
   $("settings-close").addEventListener("click", closeSettings);
@@ -611,16 +769,22 @@
     if (e.target === el.settingsModal) closeSettings();
   });
   el.languageSelect.addEventListener("change", (e) => {
-    applyLanguage(e.target.value);
+    applyLanguage(e.target.value); renderTeamEditor(); saveSettings();
+  });
+  el.themeSelect.addEventListener("change", (e) => {
+    state.settings.theme = e.target.value;
+    if (e.target.value === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = e.target.value;
     saveSettings();
   });
+  el.muteToggle.addEventListener("change", () => { state.settings.muted = el.muteToggle.checked; saveSettings(); });
 
   $("btn-start").addEventListener("click", startGame);
   $("btn-go").addEventListener("click", startRound);
   el.btnFound.addEventListener("click", found);
   el.btnSkip.addEventListener("click", skip);
   el.btnQuit.addEventListener("click", askQuit);
-  $("btn-next-turn").addEventListener("click", () => show("screen-ready"));
+  $("btn-next-turn").addEventListener("click", () => { state.currentTeam = (state.currentTeam + 1) % state.teams.length; show("screen-ready"); });
 
   $("confirm-no").addEventListener("click", cancelQuit);
   $("confirm-yes").addEventListener("click", confirmQuit);
@@ -642,6 +806,31 @@
       requestWakeLock();
     }
   });
+
+  // Touch gestures: right = found, left = skip. Keep vertical scrolling natural.
+  let touchStart = null;
+  el.card.addEventListener("touchstart", (event) => {
+    if (event.touches.length !== 1 || !$("screen-game").classList.contains("active")) return;
+    touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+  }, { passive: true });
+  el.card.addEventListener("touchmove", (event) => {
+    if (!touchStart || event.touches.length !== 1) return;
+    const dx = event.touches[0].clientX - touchStart.x;
+    const dy = event.touches[0].clientY - touchStart.y;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+      el.card.classList.add("dragging");
+      el.card.style.transform = `translateX(${Math.max(-90, Math.min(90, dx))}px)`;
+      el.card.style.backgroundColor = dx > 0 ? "color-mix(in srgb, var(--found) 20%, var(--card))" : "color-mix(in srgb, var(--skip) 20%, var(--card))";
+    }
+  }, { passive: true });
+  function finishSwipe(event) {
+    if (!touchStart) return;
+    const touch = event.changedTouches[0]; const dx = touch.clientX - touchStart.x; const dy = touch.clientY - touchStart.y;
+    touchStart = null; el.card.classList.remove("dragging"); el.card.style.transform = ""; el.card.style.backgroundColor = "";
+    if (Math.abs(dx) >= 70 && Math.abs(dx) > Math.abs(dy) * 1.25) { if (dx > 0) found(); else skip(); }
+  }
+  el.card.addEventListener("touchend", finishSwipe, { passive: true });
+  el.card.addEventListener("touchcancel", finishSwipe, { passive: true });
 
   // Keyboard shortcuts (desktop)
   document.addEventListener("keydown", (e) => {

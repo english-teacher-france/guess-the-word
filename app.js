@@ -368,8 +368,7 @@
   }
 
   function getSelectedLists() {
-    return Array.from(el.listSelect.querySelectorAll('input[type="radio"]:checked'))
-      .map((rb) => rb.value);
+    return el.listSelect.value ? [el.listSelect.value] : [];
   }
 
   function renderTeamEditor() {
@@ -733,16 +732,11 @@
 
     el.listSelect.innerHTML = "";
     state.lists.forEach((l) => {
-      const label = document.createElement("label");
-      label.className = "checkbox";
-      const rb = document.createElement("input");
-      rb.type = "radio";
-      rb.name = "difficulty-level";
-      rb.value = l.file;
-      rb.checked = l.file === selected;
-      label.appendChild(rb);
-      label.appendChild(document.createTextNode(l.name));
-      el.listSelect.appendChild(label);
+      const option = document.createElement("option");
+      option.value = l.file;
+      option.textContent = l.name;
+      option.selected = l.file === selected;
+      el.listSelect.appendChild(option);
     });
     updateListInfo();
   }

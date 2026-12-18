@@ -90,7 +90,7 @@ cafe
 cake
 call
 camera
-can1
+can
 cannot
 capital
 car
@@ -119,7 +119,7 @@ classroom
 clean
 climb
 clock
-close1
+close
 clothes
 club
 coat
@@ -180,7 +180,7 @@ dinner
 dirty
 discuss
 dish
-do1
+do
 doctor
 dog
 dollar
@@ -350,7 +350,7 @@ lesson
 let
 letter
 library
-lie1
+lie
 life
 light
 like
@@ -359,9 +359,9 @@ lion
 list
 listen
 little
-live1
+live
 local
-long1
+long
 look
 lose
 love
@@ -390,7 +390,7 @@ metre
 midnight
 mile
 milk
-minute1
+minute
 miss
 mistake
 model
@@ -545,7 +545,7 @@ school
 science
 scientist
 sea
-second1
+second
 section
 see
 sell

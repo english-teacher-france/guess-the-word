@@ -476,14 +476,26 @@ input:disabled {
 .settings-checkbox { margin: 0 0 1rem; }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #11151d; --primary: #a5b4fc; --primary-dark: #c7d2fe; --found: #4ade80; --skip: #fbbf24; --danger: #fb7185; --text: #edf1fa; --muted: #a2adbf; --card: #1c2431; }
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #11151d; --primary: #a5b4fc; --primary-dark: #c7d2fe; --found: #4ade80; --skip: #fbbf24; --danger: #fb7185; --text: #edf1fa; --muted: #a2adbf; --card: #1c2431; }
   :root:not([data-theme="light"]) .btn:not(.primary):not(.found):not(.skip):not(.danger) { background: #293346; color: var(--text); }
-  :root:not([data-theme="light"]) select, :root:not([data-theme="light"]) .modal-box { background: var(--card); color: var(--text); }
+  :root:not([data-theme="light"]) .btn.primary, :root:not([data-theme="light"]) .btn.found, :root:not([data-theme="light"]) .btn.skip, :root:not([data-theme="light"]) .btn.danger, :root:not([data-theme="light"]) .preset.active, :root:not([data-theme="light"]) .team-award { color: #11151d; }
+  :root:not([data-theme="light"]) select, :root:not([data-theme="light"]) input[type="number"], :root:not([data-theme="light"]) .modal-box { background: var(--card); color: var(--text); }
   :root:not([data-theme="light"]) .modal-box p { color: var(--muted); }
   :root:not([data-theme="light"]) .lists-box, :root:not([data-theme="light"]) .players-box { background: var(--card); }
+  :root:not([data-theme="light"]) .lists .checkbox:hover { background: #293346; }
+  :root:not([data-theme="light"]) .pause-overlay { background: rgba(28, 36, 49, 0.97); }
   :root:not([data-theme="light"]) .summary-tag.found { background: #173d2b; color: #a7f3c0; }
   :root:not([data-theme="light"]) .summary-tag.skip { background: #493719; color: #fde68a; }
 }
 :root[data-theme="dark"] { color-scheme: dark; --bg: #11151d; --primary: #a5b4fc; --primary-dark: #c7d2fe; --found: #4ade80; --skip: #fbbf24; --danger: #fb7185; --text: #edf1fa; --muted: #a2adbf; --card: #1c2431; }
+:root[data-theme="dark"] .btn:not(.primary):not(.found):not(.skip):not(.danger) { background: #293346; color: var(--text); }
+:root[data-theme="dark"] .btn.primary, :root[data-theme="dark"] .btn.found, :root[data-theme="dark"] .btn.skip, :root[data-theme="dark"] .btn.danger, :root[data-theme="dark"] .preset.active, :root[data-theme="dark"] .team-award { color: #11151d; }
+:root[data-theme="dark"] select, :root[data-theme="dark"] input[type="number"], :root[data-theme="dark"] .modal-box { background: var(--card); color: var(--text); }
+:root[data-theme="dark"] .modal-box p { color: var(--muted); }
+:root[data-theme="dark"] .lists-box, :root[data-theme="dark"] .players-box { background: var(--card); }
+:root[data-theme="dark"] .lists .checkbox:hover { background: #293346; }
+:root[data-theme="dark"] .pause-overlay { background: rgba(28, 36, 49, 0.97); }
+:root[data-theme="dark"] .summary-tag.found { background: #173d2b; color: #a7f3c0; }
+:root[data-theme="dark"] .summary-tag.skip { background: #493719; color: #fde68a; }
 :root[data-theme="light"] { color-scheme: light; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

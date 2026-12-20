@@ -175,8 +175,7 @@ call
 camera
 camp
 camping
-can1
-can2
+can
 cannot
 capital
 car
@@ -232,8 +231,7 @@ clever
 climate
 climb
 clock
-close1
-close2
+close
 closed
 clothes
 clothing
@@ -372,7 +370,7 @@ disease
 dish
 distance
 divorced
-do1
+do
 doctor
 document
 dog
@@ -694,7 +692,7 @@ land
 language
 laptop
 large
-last1
+last
 late
 later
 laugh
@@ -702,7 +700,7 @@ laughter
 law
 lawyer
 lazy
-lead1
+lead
 leader
 learn
 learning
@@ -717,7 +715,7 @@ let
 letter
 level
 library
-lie1
+lie
 life
 lifestyle
 lift
@@ -731,10 +729,10 @@ list
 listen
 listener
 little
-live1
+live
 local
 lock
-long1
+long
 look
 lorry
 lose
@@ -793,7 +791,7 @@ might
 mile
 milk
 mind
-minute1
+minute
 mirror
 miss
 missing
@@ -965,6 +963,7 @@ possibility
 possible
 post
 poster
+pot
 potato
 pound
 power
@@ -1010,6 +1009,7 @@ quantity
 quarter
 queen
 question
+queue
 quick
 quiet
 race
@@ -1039,7 +1039,7 @@ recycle
 red
 reduce
 refer
-refuse1
+refuse
 region
 regular
 relationship
@@ -1066,8 +1066,7 @@ rice
 rich
 ride
 right
-ring1
-ring2
+ring
 rise
 river
 road
@@ -1111,7 +1110,7 @@ sea
 search
 season
 seat
-second1
+second
 secret
 secretary
 section
@@ -1229,6 +1228,7 @@ storm
 story
 straight
 strange
+stranger
 strategy
 street
 stress
@@ -1312,6 +1312,7 @@ tip
 tired
 title
 today
+toe
 toilet
 tomato
 tomorrow
@@ -1418,7 +1419,7 @@ wife
 wild
 will
 win
-wind1
+wind
 window
 wine
 winner

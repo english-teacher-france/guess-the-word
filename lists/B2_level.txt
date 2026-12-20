@@ -319,8 +319,7 @@ camp
 campaign
 camping
 campus
-can1
-can2
+can
 cancel
 cancer
 candidate
@@ -414,8 +413,7 @@ client
 climate
 climb
 clock
-close1
-close2
+close
 closed
 cloth
 clothes
@@ -507,7 +505,7 @@ contact
 contain
 container
 contemporary
-content1
+content
 contest
 context
 continent
@@ -708,7 +706,7 @@ district
 divide
 division
 divorced
-do1
+do
 doctor
 document
 documentary
@@ -1102,6 +1100,7 @@ have
 head
 headache
 headline
+headquarters
 health
 healthy
 hear
@@ -1179,6 +1178,8 @@ imagination
 imagine
 immediate
 immigrant
+immigration
+immune
 impact
 impatient
 imply
@@ -1257,6 +1258,7 @@ invest
 investigate
 investigation
 investment
+investor
 invitation
 invite
 involve
@@ -1276,6 +1278,7 @@ job
 join
 joke
 journal
+journalism
 journalist
 journey
 joy
@@ -1300,6 +1303,7 @@ kilometre
 kind
 king
 kiss
+kit
 kitchen
 knee
 knife
@@ -1319,7 +1323,7 @@ landscape
 language
 laptop
 large
-last1
+last
 late
 later
 latest
@@ -1331,7 +1335,7 @@ lawyer
 lay
 layer
 lazy
-lead1
+lead
 leader
 leadership
 leading
@@ -1356,8 +1360,7 @@ letter
 level
 library
 licence
-lie1
-lie2
+lie
 life
 lifestyle
 lift
@@ -1376,8 +1379,7 @@ listen
 listener
 literature
 little
-live1
-live2
+live
 lively
 living
 load
@@ -1389,7 +1391,7 @@ location
 lock
 logical
 lonely
-long1
+long
 long-term
 look
 loose
@@ -1460,6 +1462,7 @@ meet
 meeting
 melt
 member
+membership
 memory
 mental
 mention
@@ -1483,7 +1486,7 @@ minimum
 minister
 minor
 minority
-minute1
+minute
 mirror
 miss
 missing
@@ -1502,6 +1505,7 @@ money
 monitor
 monkey
 month
+monthly
 mood
 moon
 moral
@@ -1580,6 +1584,7 @@ objective
 obligation
 observation
 observe
+observer
 obtain
 obvious
 occasion
@@ -1589,6 +1594,7 @@ October
 odd
 offence
 offend
+offender
 offensive
 offer
 office
@@ -1617,6 +1623,7 @@ orange
 order
 ordinary
 organ
+organic
 organization
 organize
 organized
@@ -1677,7 +1684,7 @@ peaceful
 pen
 pencil
 penny
-pension1
+pension
 people
 pepper
 per
@@ -1736,7 +1743,7 @@ please
 pleased
 pleasure
 plot
-plus1
+plus
 pocket
 podcast
 poem
@@ -1925,7 +1932,7 @@ reduction
 refer
 reference
 reflect
-refuse1
+refuse
 regard
 region
 regional
@@ -1946,6 +1953,8 @@ release
 relevant
 reliable
 relief
+relieve
+relieved
 religion
 religious
 rely
@@ -2003,10 +2012,10 @@ rich
 rid
 ride
 right
-ring1
-ring2
+ring
 rise
 risk
+risky
 river
 road
 robot
@@ -2022,13 +2031,14 @@ rough
 round
 route
 routine
-row1
+row
 royal
 rub
 rubber
 rubbish
 rude
 rugby
+ruin
 rule
 run
 runner
@@ -2050,6 +2060,7 @@ sample
 sand
 sandwich
 satellite
+satisfaction
 satisfied
 satisfy
 Saturday
@@ -2076,7 +2087,7 @@ sea
 search
 season
 seat
-second1
+second
 secondary
 secret
 secretary
@@ -2367,8 +2378,7 @@ teach
 teacher
 teaching
 team
-tear1
-tear2
+tear
 technical
 technique
 technology
@@ -2604,8 +2614,7 @@ wildlife
 will
 willing
 win
-wind1
-wind2
+wind
 window
 wine
 wing
@@ -2635,6 +2644,7 @@ worth
 would
 wound
 wrap
+wrist
 write
 writer
 writing

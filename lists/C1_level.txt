@@ -343,7 +343,7 @@ basic
 basis
 basket
 basketball
-bass1
+bass
 bat
 bath
 bathroom
@@ -458,7 +458,7 @@ bounce
 bound
 boundary
 bout
-bow1
+bow
 bowl
 box
 boy
@@ -535,8 +535,7 @@ camp
 campaign
 camping
 campus
-can1
-can2
+can
 canal
 cancel
 cancellation
@@ -689,8 +688,7 @@ clinic
 clinical
 clip
 clock
-close1
-close2
+close
 closed
 closure
 cloth
@@ -854,7 +852,7 @@ consideration
 consist
 consistency
 consistent
-console2
+console
 consolidate
 conspiracy
 constant
@@ -879,8 +877,7 @@ contemporary
 contempt
 contend
 contender
-content1
-content2
+content
 contention
 contest
 context
@@ -1266,7 +1263,7 @@ dividend
 division
 divorce
 divorced
-do1
+do
 doctor
 doctrine
 document
@@ -2308,7 +2305,7 @@ laptop
 large
 large-scale
 laser
-last1
+last
 late
 later
 latest
@@ -2324,7 +2321,7 @@ lay
 layer
 layout
 lazy
-lead1
+lead
 leader
 leadership
 leading
@@ -2368,8 +2365,7 @@ liberty
 library
 licence
 license
-lie1
-lie2
+lie
 life
 lifelong
 lifestyle
@@ -2402,8 +2398,7 @@ literature
 litre
 litter
 little
-live1
-live2
+live
 lively
 liver
 living
@@ -2419,7 +2414,7 @@ logic
 logical
 logo
 lonely
-long1
+long
 long-standing
 long-term
 long-time
@@ -2590,8 +2585,7 @@ minister
 ministry
 minor
 minority
-minute1
-minute2
+minute
 miracle
 mirror
 miserable
@@ -2924,7 +2918,7 @@ pen
 penalty
 pencil
 penny
-pension1
+pension
 people
 pepper
 per
@@ -3005,7 +2999,7 @@ pledge
 plot
 plug
 plunge
-plus1
+plus
 pocket
 podcast
 poem
@@ -3310,7 +3304,7 @@ recommendation
 reconstruction
 record
 recording
-recount1
+recount
 recover
 recovery
 recruit
@@ -3330,7 +3324,7 @@ refuge
 refugee
 refund
 refusal
-refuse1
+refuse
 regain
 regard
 regime
@@ -3469,8 +3463,7 @@ ride
 ridiculous
 rifle
 right
-ring1
-ring2
+ring
 riot
 rip
 rise
@@ -3501,7 +3494,7 @@ rough
 round
 route
 routine
-row1
+row
 royal
 rub
 rubber
@@ -3581,7 +3574,7 @@ search
 season
 seasonal
 seat
-second1
+second
 secondary
 secret
 secretary
@@ -4054,8 +4047,7 @@ teach
 teacher
 teaching
 team
-tear1
-tear2
+tear
 tease
 technical
 technique
@@ -4467,8 +4459,7 @@ will
 willing
 willingness
 win
-wind1
-wind2
+wind
 window
 wine
 wing

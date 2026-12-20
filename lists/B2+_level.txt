@@ -379,8 +379,7 @@ camp
 campaign
 camping
 campus
-can1
-can2
+can
 canal
 cancel
 cancer
@@ -497,8 +496,7 @@ climb
 clinic
 clip
 clock
-close1
-close2
+close
 closed
 cloth
 clothes
@@ -600,7 +598,7 @@ considerable
 consideration
 consist
 consistent
-console2
+console
 conspiracy
 constant
 construct
@@ -614,7 +612,7 @@ contact
 contain
 container
 contemporary
-content1
+content
 contest
 context
 continent
@@ -874,7 +872,7 @@ divide
 division
 divorce
 divorced
-do1
+do
 doctor
 document
 documentary
@@ -1531,6 +1529,7 @@ inquiry
 insect
 insert
 inside
+insider
 insight
 insist
 inspector
@@ -1649,7 +1648,7 @@ lane
 language
 laptop
 large
-last1
+last
 late
 later
 latest
@@ -1661,7 +1660,7 @@ lawyer
 lay
 layer
 lazy
-lead1
+lead
 leader
 leadership
 leading
@@ -1688,8 +1687,7 @@ letter
 level
 library
 licence
-lie1
-lie2
+lie
 life
 lifestyle
 lifetime
@@ -1714,8 +1712,7 @@ literature
 litre
 litter
 little
-live1
-live2
+live
 lively
 living
 load
@@ -1728,7 +1725,7 @@ lock
 logical
 logo
 lonely
-long1
+long
 long-term
 look
 loose
@@ -1757,6 +1754,7 @@ magic
 magnificent
 mail
 main
+mainland
 maintain
 major
 majority
@@ -1844,7 +1842,7 @@ minimum
 minister
 minor
 minority
-minute1
+minute
 mirror
 miserable
 miss
@@ -2099,7 +2097,7 @@ pen
 penalty
 pencil
 penny
-pension1
+pension
 people
 pepper
 per
@@ -2164,7 +2162,7 @@ please
 pleased
 pleasure
 plot
-plus1
+plus
 pocket
 podcast
 poem
@@ -2401,7 +2399,7 @@ reference
 reflect
 refugee
 refund
-refuse1
+refuse
 regard
 region
 regional
@@ -2496,8 +2494,7 @@ rid
 ride
 ridiculous
 right
-ring1
-ring2
+ring
 rise
 risk
 risky
@@ -2522,7 +2519,7 @@ rough
 round
 route
 routine
-row1
+row
 royal
 rub
 rubber
@@ -2585,7 +2582,7 @@ sea
 search
 season
 seat
-second1
+second
 secondary
 secret
 secretary
@@ -2933,8 +2930,7 @@ teach
 teacher
 teaching
 team
-tear1
-tear2
+tear
 tease
 technical
 technique
@@ -3241,8 +3237,7 @@ wildlife
 will
 willing
 win
-wind1
-wind2
+wind
 window
 wine
 wing

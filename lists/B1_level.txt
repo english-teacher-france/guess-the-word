@@ -252,8 +252,7 @@ camp
 campaign
 camping
 campus
-can1
-can2
+can
 candidate
 cannot
 cap
@@ -333,8 +332,7 @@ client
 climate
 climb
 clock
-close1
-close2
+close
 closed
 cloth
 clothes
@@ -401,7 +399,7 @@ consumer
 contact
 contain
 container
-content1
+content
 context
 continent
 continue
@@ -541,7 +539,7 @@ dislike
 distance
 divide
 divorced
-do1
+do
 doctor
 document
 documentary
@@ -583,6 +581,8 @@ eat
 economic
 economy
 edge
+edit
+edition
 editor
 educate
 educated
@@ -742,6 +742,7 @@ fly
 flying
 focus
 fold
+folding
 folk
 follow
 following
@@ -816,8 +817,8 @@ government
 grade
 graduate
 grain
-grandfather
 grandmother
+grandfather
 grandparent
 grass
 grateful
@@ -1019,7 +1020,7 @@ land
 language
 laptop
 large
-last1
+last
 late
 later
 latest
@@ -1030,7 +1031,7 @@ lawyer
 lay
 layer
 lazy
-lead1
+lead
 leader
 leading
 leaf
@@ -1051,8 +1052,7 @@ let
 letter
 level
 library
-lie1
-lie2
+lie
 life
 lifestyle
 lift
@@ -1070,8 +1070,7 @@ listen
 listener
 literature
 little
-live1
-live2
+live
 living
 local
 locate
@@ -1079,7 +1078,7 @@ located
 location
 lock
 lonely
-long1
+long
 look
 lorry
 lose
@@ -1152,7 +1151,7 @@ mile
 milk
 mind
 mine
-minute1
+minute
 mirror
 miss
 missing
@@ -1413,6 +1412,7 @@ previous
 price
 priest
 primary
+prime
 prince
 princess
 print
@@ -1507,7 +1507,7 @@ reduce
 refer
 reference
 reflect
-refuse1
+refuse
 region
 regular
 reject
@@ -1543,6 +1543,7 @@ require
 research
 researcher
 reservation
+reserve
 resource
 respect
 respond
@@ -1561,10 +1562,10 @@ rice
 rich
 ride
 right
-ring1
-ring2
+ring
 rise
 risk
+risky
 river
 road
 robot
@@ -1579,7 +1580,7 @@ rough
 round
 route
 routine
-row1
+row
 royal
 rubbish
 rude
@@ -1611,6 +1612,7 @@ scared
 scary
 scene
 schedule
+scheme
 school
 science
 scientific
@@ -1622,7 +1624,7 @@ sea
 search
 season
 seat
-second1
+second
 secondary
 secret
 secretary
@@ -1703,6 +1705,10 @@ skirt
 sky
 sleep
 slice
+slide
+slight
+slip
+slope
 slow
 small
 smart
@@ -2046,7 +2052,7 @@ Wi-Fi™
 wild
 will
 win
-wind1
+wind
 window
 wine
 wing

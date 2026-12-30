@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Guess the word</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+
+    <!-- SETUP SCREEN -->
+    <section id="screen-setup" class="screen active">
+      <div class="setup-header">
+        <h1>🎭 Guess the word</h1>
+        <button type="button" id="btn-settings" class="btn small btn-icon" aria-label="Settings" data-i18n-aria="settingsAria">⚙️</button>
+      </div>
+
+      <label for="list-select" data-i18n="listsLegend">Difficulty level</label>
+      <select id="list-select"></select>
+      <p id="list-info" class="hint"></p>
+
+      <label for="duration" data-i18n="durationLabel">Round duration (seconds)</label>
+      <select id="duration">
+        <option value="30">30s</option>
+        <option value="60" selected>60s</option>
+        <option value="90">90s</option>
+        <option value="120">120s</option>
+      </select>
+
+      <label for="max-skips" data-i18n="maxSkipsLabel">Allowed skips per round</label>
+      <select id="max-skips">
+        <option value="0">0</option>
+        <option value="3" selected>3</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
+
+      <fieldset class="players-box">
+        <legend data-i18n="playersLegend">Players / teams</legend>
+        <div id="team-count" class="preset-row" role="group" aria-label="Choose the number of players or teams" data-i18n-aria="teamCountAria"></div>
+        <div id="team-names" class="team-names"></div>
+      </fieldset>
+
+      <button type="button" id="btn-start" class="btn primary big" data-i18n="playBtn">Play</button>
+      <p id="setup-error" class="error" aria-live="assertive"></p>
+    </section>
+
+    <!-- READY SCREEN -->
+    <section id="screen-ready" class="screen">
+      <h2 data-i18n="readyTitle">Ready?</h2>
+      <p class="ready-player-label" data-i18n="readyFor">Ready for</p>
+      <p id="ready-player" class="ready-player" aria-live="polite"></p>
+      <p id="ready-details" class="hint"></p>
+      <p class="hint" data-i18n="readyHint">The timer starts when you press the button.</p>
+      <button type="button" id="btn-go" class="btn primary big" data-i18n="startRoundBtn">Start round</button>
+      <button type="button" class="btn link" data-action="to-setup" data-i18n="setupLink">Settings</button>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="screen-game" class="screen">
+      <div class="topbar">
+        <div class="timer-ring" aria-label="Time remaining" data-i18n-aria="timerAria">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="timer-track" cx="50" cy="50" r="42"></circle><circle id="timer-progress" class="timer-progress" cx="50" cy="50" r="42"></circle></svg>
+          <div id="timer" class="timer">60</div>
+        </div>
+        <div id="skips" class="skips">Skips: 3</div>
+        <div id="score" class="score">✔ 0</div>
+        <button type="button" id="btn-quit" class="btn small" aria-label="Quit game" data-i18n-aria="quitAria">⏹</button>
+      </div>
+
+      <div id="card" class="card">
+        <div id="expression" class="expression" aria-live="polite" aria-atomic="true"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btn-skip" class="btn big skip" data-i18n="skipBtn">Skip ⏭</button>
+        <button type="button" id="btn-found" class="btn big found" data-i18n="foundBtn">Found ✔</button>
+      </div>
+      <p class="hint desktop-only" data-i18n="shortcutsHint">Shortcuts: Space = found · → = skip · Esc = quit</p>
+    </section>
+
+    <!-- END OF ROUND SCREEN -->
+    <section id="screen-end" class="screen">
+      <h2 data-i18n="timeUpTitle" aria-live="assertive">⏱ Time's up!</h2>
+      <p class="final-score"><span id="final-score">0</span> <span class="final-score-label" data-i18n="wordsFound">word(s) found</span></p>
+      <p id="final-skips" class="hint"></p>
+      <div id="team-scores" class="team-scores"></div>
+      <div id="round-summary" class="round-summary" aria-live="polite"></div>
+      <button type="button" id="btn-next-turn" class="btn primary big" data-i18n="nextPlayerBtn">Next player</button>
+      <button type="button" class="btn link" data-action="to-setup" data-i18n="mainMenuLink">Main menu</button>
+    </section>
+
+    <!-- QUIT CONFIRMATION MODAL -->
+    <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-box">
+        <h3 id="confirm-title" data-i18n="quitTitle">End game?</h3>
+        <p data-i18n="quitMessage">The current round will be abandoned and you will return to the main menu.</p>
+        <div class="modal-actions">
+          <button type="button" id="confirm-no" class="btn" data-i18n="keepPlayingBtn">Keep playing</button>
+          <button type="button" id="confirm-yes" class="btn danger" data-i18n="quitBtn">Quit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-box settings-box">
+        <h3 id="settings-title" data-i18n="settingsTitle">⚙️ Settings</h3>
+        <div class="settings-field">
+          <label for="language-select" data-i18n="languageLabel">Language</label>
+          <select id="language-select">
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+          </select>
+        </div>
+        <div class="settings-field">
+          <label for="theme-select" data-i18n="themeLabel">Appearance</label>
+          <select id="theme-select"><option value="auto" data-i18n="themeAuto">System</option><option value="light" data-i18n="themeLight">Light</option><option value="dark" data-i18n="themeDark">Dark</option></select>
+        </div>
+        <label class="checkbox settings-checkbox"><input type="checkbox" id="mute-toggle"><span data-i18n="muteLabel">Mute sounds and haptics</span></label>
+        <div class="modal-actions">
+          <button type="button" id="settings-close" class="btn primary" data-i18n="closeBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

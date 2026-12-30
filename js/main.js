@@ -1,5 +1,8 @@
-(() => {
-  "use strict";
+import { translate, applyLanguage as applyTranslatedLanguage } from "./i18n.js";
+import { actionCue, getAudioContext, playBellSound } from "./audio.js";
+import { createListLoader } from "./lists.js";
+
+"use strict";
 
   /* ============================================================
      CONFIGURATION
@@ -16,100 +19,6 @@
     listsDir: "lists",
   };
 
-  /* ---------- Translations ---------- */
-  const TRANSLATIONS = {
-    en: {
-      listsLegend: "Difficulty level",
-      durationLabel: "Round duration (seconds)",
-      maxSkipsLabel: "Allowed skips per round",
-      unlimitedSkips: "Unlimited skips",
-      playBtn: "Play",
-      readyTitle: "Ready?",
-      readyHint: "The timer starts when you press the button.",
-      startRoundBtn: "Start round",
-      setupLink: "Settings",
-      quitAria: "Quit game",
-      settingsAria: "Settings",
-      skipBtn: "Skip ⏭",
-      foundBtn: "Found ✔",
-      shortcutsHint: "Shortcuts: Space = found · → = skip · Esc = quit",
-      timeUpTitle: "⏱ Time's up!",
-      wordsFound: "word(s) found",
-      foundWordsHeading: "Found",
-      skippedWordsHeading: "Skipped",
-      nextPlayerBtn: "Next player",
-      mainMenuLink: "Main menu",
-      quitTitle: "End game?",
-      quitMessage: "The current round will be abandoned and you will return to the main menu.",
-      keepPlayingBtn: "Keep playing",
-      quitBtn: "Quit",
-      settingsTitle: "⚙️ Settings",
-      languageLabel: "Language",
-      themeLabel: "Appearance",
-      themeAuto: "System",
-      themeLight: "Light",
-      themeDark: "Dark",
-      muteLabel: "Mute sounds and haptics",
-      playersLegend: "Players / teams (3–6)",
-      awardPoint: "Award one point",
-      closeBtn: "Close",
-      selectAtLeastOne: "Select a difficulty level.",
-      listInfoCount: (words) => `${words} word(s) in this level`,
-      noListsAvailable: "No lists available.",
-      selectedListsEmpty: "The selected list is empty.",
-      skipsUnlimited: "Skips: ∞",
-      skipsLeft: (n) => `Skips: ${n}`,
-      finalSkipsUnlimited: (used) => `${used} skip(s) used`,
-      finalSkipsLimited: (used, max) => `${used} / ${max} skip(s) used`,
-      loadListsError: "Unable to load lists. Check the \"lists\" folder (or set owner/repo in CONFIG).",
-    },
-    fr: {
-      listsLegend: "Niveau de difficulté",
-      durationLabel: "Durée d'une manche (secondes)",
-      maxSkipsLabel: "Passes autorisées par manche",
-      unlimitedSkips: "Passes illimitées",
-      playBtn: "Jouer",
-      readyTitle: "Prêt ?",
-      readyHint: "Le chrono démarre quand vous appuyez sur le bouton.",
-      startRoundBtn: "Lancer la manche",
-      setupLink: "Réglages",
-      quitAria: "Quitter la partie",
-      settingsAria: "Paramètres",
-      skipBtn: "Passer ⏭",
-      foundBtn: "Trouvé ✔",
-      shortcutsHint: "Raccourcis : Espace = trouvé · → = passer · Échap = quitter",
-      timeUpTitle: "⏱ Temps écoulé !",
-      wordsFound: "expression(s) trouvée(s)",
-      foundWordsHeading: "Trouvé",
-      skippedWordsHeading: "Passé",
-      nextPlayerBtn: "Joueur suivant",
-      mainMenuLink: "Menu principal",
-      quitTitle: "Arrêter la partie ?",
-      quitMessage: "La manche en cours sera abandonnée et vous reviendrez au menu principal.",
-      keepPlayingBtn: "Continuer à jouer",
-      quitBtn: "Quitter",
-      settingsTitle: "⚙️ Paramètres",
-      languageLabel: "Langue",
-      themeLabel: "Apparence",
-      themeAuto: "Système",
-      themeLight: "Clair",
-      themeDark: "Sombre",
-      muteLabel: "Couper sons et vibrations",
-      playersLegend: "Joueurs / équipes (3–6)",
-      awardPoint: "Attribuer un point",
-      closeBtn: "Fermer",
-      selectAtLeastOne: "Sélectionnez un niveau de difficulté.",
-      listInfoCount: (words) => `${words} expression(s) dans ce niveau`,
-      noListsAvailable: "Aucune liste disponible.",
-      selectedListsEmpty: "La liste sélectionnée est vide.",
-      skipsUnlimited: "Passes : ∞",
-      skipsLeft: (n) => `Passes : ${n}`,
-      finalSkipsUnlimited: (used) => `${used} passe(s) utilisée(s)`,
-      finalSkipsLimited: (used, max) => `${used} / ${max} passe(s) utilisée(s)`,
-      loadListsError: "Impossible de charger les listes. Vérifiez le dossier « lists » (ou renseignez owner/repo dans CONFIG).",
-    },
-  };
-
   /* ---------- Utilities ---------- */
   const $ = (id) => document.getElementById(id);
 
@@ -118,7 +27,6 @@
     listInfo: $("list-info"),
     duration: $("duration"),
     maxSkips: $("max-skips"),
-    unlimited: $("unlimited-skips"),
     setupError: $("setup-error"),
     timer: $("timer"),
     skips: $("skips"),
@@ -140,6 +48,8 @@
     teamCount: $("team-count"),
     teamNames: $("team-names"),
     teamScores: $("team-scores"),
+    readyPlayer: $("ready-player"),
+    readyDetails: $("ready-details"),
   };
 
   const defaultLang = navigator.language && navigator.language.startsWith("fr") ? "fr" : "en";
@@ -153,8 +63,9 @@
     foundWords: [],
     skippedWords: [],
     timeLeft: 0,
+    endTime: 0,
     interval: null,
-    settings: { lists: [], duration: 60, maxSkips: 3, unlimited: false, lang: defaultLang, theme: "auto", muted: false, teams: [] },
+    settings: { lists: [], duration: 60, maxSkips: 3, lang: defaultLang, theme: "auto", muted: false, teams: [] },
     teams: [],
     currentTeam: 0,
   };
@@ -163,70 +74,32 @@
   const ACTION_COOLDOWN_MS = 250;
   let lastActionTime = 0;
   let wakeLock = null;
-  let audioCtx = null;
-  const wordCache = new Map();
 
-  function getAudioContext() {
-    if (!audioCtx) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) audioCtx = new AudioContextClass();
-    }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
-  }
-
-  function playBellSound() {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+  async function requestWakeLock() {
+    if (!("wakeLock" in navigator) || wakeLock) return;
     try {
-      const now = ctx.currentTime;
-      const partials = [
-        { freq: 880, gain: 0.35, decay: 1.4 },
-        { freq: 1760, gain: 0.18, decay: 1.0 },
-        { freq: 2640, gain: 0.08, decay: 0.7 },
-      ];
-      [0, 0.45].forEach((offset) => {
-        const start = now + offset;
-        partials.forEach(({ freq, gain, decay }) => {
-          const osc = ctx.createOscillator();
-          const amp = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, start);
-          amp.gain.setValueAtTime(0.001, start);
-          amp.gain.exponentialRampToValueAtTime(gain, start + 0.01);
-          amp.gain.exponentialRampToValueAtTime(0.0001, start + decay);
-          osc.connect(amp);
-          amp.connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + decay);
-        });
-      });
-    } catch (_) { /* audio playback unavailable */ }
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } catch (_) { /* wake lock unavailable or denied */ }
   }
 
-  function t(key, ...args) {
-    const lang = TRANSLATIONS[state.settings.lang] ? state.settings.lang : "en";
-    const entry = TRANSLATIONS[lang][key] ?? TRANSLATIONS.en[key];
-    return typeof entry === "function" ? entry(...args) : entry;
+  function releaseWakeLock() {
+    if (!wakeLock) return;
+    try { wakeLock.release(); } catch (_) { /* ignore */ }
+    wakeLock = null;
   }
+
+  function t(key, ...args) { return translate(state.settings.lang, key, ...args); }
 
   function applyLanguage(lang) {
-    const validLang = TRANSLATIONS[lang] ? lang : "en";
-    state.settings.lang = validLang;
-    document.documentElement.lang = validLang;
-    el.languageSelect.value = validLang;
+    applyTranslatedLanguage(lang, { state, elements: el, updateListInfo, updateHud });
+  }
 
-    document.querySelectorAll("[data-i18n]").forEach((node) => {
-      node.textContent = t(node.dataset.i18n);
-    });
-    document.querySelectorAll("[data-i18n-aria]").forEach((node) => {
-      node.setAttribute("aria-label", t(node.dataset.i18nAria));
-    });
-
-    updateListInfo();
-    updateHud();
+  function updateReadyContext() {
+    const team = state.teams[state.currentTeam];
+    if (!team) return;
+    el.readyPlayer.textContent = team.name || `${state.settings.lang === "fr" ? "Joueur" : "Player"} ${state.currentTeam + 1}`;
+    el.readyDetails.textContent = `${t("currentTurn", state.currentTeam + 1, state.teams.length)} · ${t("currentScore")}: ${team.score || 0}`;
   }
 
   function show(screenId) {
@@ -243,105 +116,8 @@
     return a;
   }
 
-  // "A1-B2.txt" -> "A1-B2" ; "films_cultes.txt" -> "Films cultes"
-  function prettifyName(file) {
-    const base = file.replace(/\.txt$/i, "").replace(/_+/g, " ").trim();
-    return base.charAt(0).toUpperCase() + base.slice(1);
-  }
-
-  /* ---------- Wake Lock ---------- */
-  async function requestWakeLock() {
-    if (!("wakeLock" in navigator) || wakeLock) return;
-    try {
-      wakeLock = await navigator.wakeLock.request("screen");
-      wakeLock.addEventListener("release", () => {
-        wakeLock = null;
-      });
-    } catch (_) { /* wake lock unavailable or denied */ }
-  }
-
-  function releaseWakeLock() {
-    if (!wakeLock) return;
-    wakeLock.release().catch(() => {});
-    wakeLock = null;
-  }
-
-  /* ---------- GitHub repo detection ---------- */
-  function detectRepo() {
-    if (CONFIG.owner && CONFIG.repo) {
-      return { owner: CONFIG.owner, repo: CONFIG.repo };
-    }
-    const host = location.hostname;
-    if (host.endsWith(".github.io")) {
-      const owner = host.split(".")[0];
-      const repo = location.pathname.split("/").filter(Boolean)[0] || `${owner}.github.io`;
-      return { owner, repo };
-    }
-    return null;
-  }
-
-  /* ---------- Loading lists ---------- */
-  async function loadListsFromApi() {
-    const info = detectRepo();
-    if (!info) throw new Error("GitHub repository not detected");
-
-    let url = `https://api.github.com/repos/${info.owner}/${info.repo}/contents/${CONFIG.listsDir}`;
-    if (CONFIG.branch) url += `?ref=${encodeURIComponent(CONFIG.branch)}`;
-
-    const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
-    if (!res.ok) throw new Error(`GitHub API: ${res.status}`);
-
-    const items = await res.json();
-    return items
-      .filter((i) => i.type === "file" && /\.txt$/i.test(i.name))
-      .sort((a, b) => a.name.localeCompare(b.name, state.settings.lang, { numeric: true }))
-      .map((i) => ({ file: i.name, name: prettifyName(i.name) }));
-  }
-
-  async function loadListsFromIndex() {
-    const res = await fetch(`${CONFIG.listsDir}/index.json`, { cache: "no-cache" });
-    if (!res.ok) throw new Error("index.json not found");
-    const data = await res.json();
-    return data.map((e) =>
-      typeof e === "string"
-        ? { file: e, name: prettifyName(e) }
-        : { file: e.file, name: e.name || prettifyName(e.file) }
-    );
-  }
-
-  async function loadLists() {
-    try {
-      const lists = await loadListsFromIndex();
-      if (lists.length) return lists;
-      throw new Error("No list found in index.json");
-    } catch (err) {
-      console.warn("index.json unavailable, trying GitHub API:", err.message);
-      return loadListsFromApi();
-    }
-  }
-
-  async function loadWords(file) {
-    if (wordCache.has(file)) return wordCache.get(file);
-    const res = await fetch(`${CONFIG.listsDir}/${encodeURIComponent(file)}`, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`Unable to load ${file}`);
-    const text = await res.text();
-    const words = [
-      ...new Set(
-        text
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter((l) => l && !l.startsWith("#"))
-      ),
-    ];
-    wordCache.set(file, words);
-    return words;
-  }
-
-  // Load and merge multiple lists (without duplicates)
-  async function loadWordsFromFiles(files) {
-    const results = await Promise.all(files.map(loadWords));
-    return [...new Set(results.flat())];
-  }
+  const listLoader = createListLoader(CONFIG, () => state.settings.lang);
+  const { loadLists, loadWordsFromFiles } = listLoader;
 
   /* ---------- Settings ---------- */
   function saveSettings() {
@@ -377,6 +153,8 @@
       const button = document.createElement("button");
       button.type = "button"; button.className = `preset${state.teams.length === count ? " active" : ""}`;
       button.textContent = count; button.dataset.count = count;
+      button.setAttribute("aria-label", `${t("teamCountChoice", count)}`);
+      button.setAttribute("aria-pressed", String(state.teams.length === count));
       el.teamCount.appendChild(button);
     }
     el.teamNames.innerHTML = "";
@@ -410,7 +188,6 @@
       lists: getSelectedLists(),
       duration,
       maxSkips,
-      unlimited: false,
       teams: state.teams,
     };
     saveSettings();
@@ -424,12 +201,9 @@
 
     state.settings.duration = duration;
     state.settings.maxSkips = maxSkips;
-    state.settings.unlimited = false;
 
     el.duration.value = String(duration);
     el.maxSkips.value = String(maxSkips);
-    el.unlimited.checked = false;
-    el.maxSkips.disabled = false;
     el.languageSelect.value = state.settings.lang || "en";
     el.themeSelect.value = state.settings.theme || "auto";
     el.muteToggle.checked = !!state.settings.muted;
@@ -477,6 +251,7 @@
       }
       state.words = shuffle(words);
       state.index = 0;
+      updateReadyContext();
       show("screen-ready");
     } catch (err) {
       el.setupError.textContent = err.message;
@@ -498,9 +273,7 @@
   }
 
   function skipsRemaining() {
-    return state.settings.unlimited
-      ? Infinity
-      : Math.max(0, state.settings.maxSkips - state.skipsUsed);
+    return Math.max(0, state.settings.maxSkips - state.skipsUsed);
   }
 
   function updateHud() {
@@ -511,14 +284,15 @@
     el.timerProgress.classList.toggle("warning", state.timeLeft <= 10);
     el.score.textContent = `✔ ${state.score}`;
 
-    if (state.settings.unlimited) {
-      el.skips.textContent = t("skipsUnlimited");
-      el.btnSkip.disabled = false;
-    } else {
-      const left = skipsRemaining();
-      el.skips.textContent = t("skipsLeft", left);
-      el.btnSkip.disabled = left <= 0;
-    }
+    const left = skipsRemaining();
+    el.skips.textContent = t("skipsLeft", left);
+    el.btnSkip.disabled = left <= 0;
+  }
+
+  function stopTimer() {
+    clearInterval(state.interval);
+    state.interval = null;
+    state.endTime = 0;
   }
 
   function startRound() {
@@ -528,6 +302,7 @@
     state.foundWords = [];
     state.skippedWords = [];
     state.timeLeft = state.settings.duration;
+    state.endTime = Date.now() + state.settings.duration * 1000;
     lastActionTime = 0;
 
     el.expression.textContent = currentWord();
@@ -536,13 +311,17 @@
     requestWakeLock();
 
     clearInterval(state.interval);
-    state.interval = setInterval(tick, 1000);
+    state.interval = setInterval(tick, 250);
   }
 
   function tick() {
-    state.timeLeft--;
-    updateHud();
-    if (state.timeLeft <= 0) endRound();
+    if (!state.endTime) return;
+    const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+    if (remaining !== state.timeLeft) {
+      state.timeLeft = remaining;
+      updateHud();
+    }
+    if (remaining <= 0) endRound();
   }
 
   function canTriggerAction() {
@@ -559,25 +338,9 @@
     setTimeout(() => el.card.classList.remove("feedback-found", "feedback-skip"), 380);
   }
 
-  function actionCue(kind) {
-    if (state.settings.muted) return;
-    try {
-      const ctx = getAudioContext();
-      if (ctx) {
-        const osc = ctx.createOscillator(); const gain = ctx.createGain();
-        osc.type = "sine"; osc.frequency.value = kind === "found" ? 740 : 330;
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.16);
-        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.17);
-      }
-      if (navigator.vibrate) navigator.vibrate(kind === "found" ? 24 : [12, 24, 12]);
-    } catch (_) { /* audio or haptics unavailable */ }
-  }
-
   function found() {
     if (!canTriggerAction()) return;
-    cardFeedback("found"); actionCue("found");
+    cardFeedback("found"); actionCue("found", state.settings.muted);
     state.foundWords.push(currentWord());
     state.score++;
     nextWord();
@@ -586,7 +349,7 @@
 
   function skip() {
     if (skipsRemaining() <= 0 || !canTriggerAction()) return;
-    cardFeedback("skip"); actionCue("skip");
+    cardFeedback("skip"); actionCue("skip", state.settings.muted);
     state.skippedWords.push(currentWord());
     state.skipsUsed++;
     nextWord();
@@ -649,8 +412,7 @@
 
   function endRound() {
     closeConfirm();
-    clearInterval(state.interval);
-    state.interval = null;
+    stopTimer();
     releaseWakeLock();
 
     state.index++; // the word shown at the end won't be replayed immediately
@@ -660,9 +422,7 @@
     }
 
     el.finalScore.textContent = state.score;
-    el.finalSkips.textContent = state.settings.unlimited
-      ? t("finalSkipsUnlimited", state.skipsUsed)
-      : t("finalSkipsLimited", state.skipsUsed, state.settings.maxSkips);
+    el.finalSkips.textContent = t("finalSkipsLimited", state.skipsUsed, state.settings.maxSkips);
 
     renderRoundSummary();
     renderTeamScores();
@@ -691,8 +451,7 @@
 
   function confirmQuit() {
     closeConfirm();
-    clearInterval(state.interval);
-    state.interval = null;
+    stopTimer();
     releaseWakeLock();
     show("screen-setup");
   }
@@ -744,9 +503,6 @@
   /* ---------- Events ---------- */
   el.listSelect.addEventListener("change", updateListInfo);
   el.teamCount.addEventListener("click", (event) => { const button = event.target.closest("[data-count]"); if (button) setTeamCount(Number(button.dataset.count)); });
-  el.unlimited.addEventListener("change", () => {
-    el.maxSkips.disabled = el.unlimited.checked;
-  });
 
   $("btn-settings").addEventListener("click", openSettings);
   $("settings-close").addEventListener("click", closeSettings);
@@ -769,7 +525,7 @@
   el.btnFound.addEventListener("click", found);
   el.btnSkip.addEventListener("click", skip);
   el.btnQuit.addEventListener("click", askQuit);
-  $("btn-next-turn").addEventListener("click", () => { state.currentTeam = (state.currentTeam + 1) % state.teams.length; show("screen-ready"); });
+  $("btn-next-turn").addEventListener("click", () => { state.currentTeam = (state.currentTeam + 1) % state.teams.length; updateReadyContext(); show("screen-ready"); });
 
   $("confirm-no").addEventListener("click", cancelQuit);
   $("confirm-yes").addEventListener("click", confirmQuit);
@@ -779,8 +535,7 @@
 
   document.querySelectorAll('[data-action="to-setup"]').forEach((b) =>
     b.addEventListener("click", () => {
-      clearInterval(state.interval);
-      state.interval = null;
+      stopTimer();
       releaseWakeLock();
       show("screen-setup");
     })
@@ -788,6 +543,7 @@
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && $("screen-game").classList.contains("active")) {
+      tick();
       requestWakeLock();
     }
   });
@@ -839,4 +595,3 @@
   });
 
   init();
-})();

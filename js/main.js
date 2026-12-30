@@ -63,6 +63,7 @@ import { createListLoader } from "./lists.js";
     foundWords: [],
     skippedWords: [],
     timeLeft: 0,
+    endTime: 0,
     interval: null,
     settings: { lists: [], duration: 60, maxSkips: 3, lang: defaultLang, theme: "auto", muted: false, teams: [] },
     teams: [],
@@ -273,6 +274,12 @@ import { createListLoader } from "./lists.js";
     el.btnSkip.disabled = left <= 0;
   }
 
+  function stopTimer() {
+    clearInterval(state.interval);
+    state.interval = null;
+    state.endTime = 0;
+  }
+
   function startRound() {
     getAudioContext();
     state.score = 0;
@@ -280,6 +287,7 @@ import { createListLoader } from "./lists.js";
     state.foundWords = [];
     state.skippedWords = [];
     state.timeLeft = state.settings.duration;
+    state.endTime = Date.now() + state.settings.duration * 1000;
     lastActionTime = 0;
 
     el.expression.textContent = currentWord();
@@ -288,13 +296,17 @@ import { createListLoader } from "./lists.js";
     requestWakeLock();
 
     clearInterval(state.interval);
-    state.interval = setInterval(tick, 1000);
+    state.interval = setInterval(tick, 250);
   }
 
   function tick() {
-    state.timeLeft--;
-    updateHud();
-    if (state.timeLeft <= 0) endRound();
+    if (!state.endTime) return;
+    const remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+    if (remaining !== state.timeLeft) {
+      state.timeLeft = remaining;
+      updateHud();
+    }
+    if (remaining <= 0) endRound();
   }
 
   function canTriggerAction() {
@@ -385,8 +397,7 @@ import { createListLoader } from "./lists.js";
 
   function endRound() {
     closeConfirm();
-    clearInterval(state.interval);
-    state.interval = null;
+    stopTimer();
     releaseWakeLock();
 
     state.index++; // the word shown at the end won't be replayed immediately
@@ -425,8 +436,7 @@ import { createListLoader } from "./lists.js";
 
   function confirmQuit() {
     closeConfirm();
-    clearInterval(state.interval);
-    state.interval = null;
+    stopTimer();
     releaseWakeLock();
     show("screen-setup");
   }
@@ -510,8 +520,7 @@ import { createListLoader } from "./lists.js";
 
   document.querySelectorAll('[data-action="to-setup"]').forEach((b) =>
     b.addEventListener("click", () => {
-      clearInterval(state.interval);
-      state.interval = null;
+      stopTimer();
       releaseWakeLock();
       show("screen-setup");
     })
@@ -519,6 +528,7 @@ import { createListLoader } from "./lists.js";
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible" && $("screen-game").classList.contains("active")) {
+      tick();
       requestWakeLock();
     }
   });

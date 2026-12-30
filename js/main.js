@@ -74,6 +74,21 @@ import { createListLoader } from "./lists.js";
   const ACTION_COOLDOWN_MS = 250;
   let lastActionTime = 0;
   let wakeLock = null;
+
+  async function requestWakeLock() {
+    if (!("wakeLock" in navigator) || wakeLock) return;
+    try {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    } catch (_) { /* wake lock unavailable or denied */ }
+  }
+
+  function releaseWakeLock() {
+    if (!wakeLock) return;
+    try { wakeLock.release(); } catch (_) { /* ignore */ }
+    wakeLock = null;
+  }
+
   function t(key, ...args) { return translate(state.settings.lang, key, ...args); }
 
   function applyLanguage(lang) {
